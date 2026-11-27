@@ -22,6 +22,14 @@
       <button role="tab" id="tab-caesar" aria-controls="panel-caesar" aria-selected="true">
         César
       </button>
+      <button
+        role="tab"
+        id="tab-substitution"
+        aria-controls="panel-substitution"
+        aria-selected="false"
+      >
+        Substitution
+      </button>
     </nav>
 
     <main>
@@ -56,6 +64,45 @@
           </thead>
           <tbody></tbody>
         </table>
+      </section>
+
+      <section
+        id="panel-substitution"
+        role="tabpanel"
+        aria-labelledby="tab-substitution"
+        class="panel"
+        hidden
+      >
+        <form id="substitution-form" novalidate>
+          <label for="substitution-message">Message</label>
+          <textarea id="substitution-message" rows="4" spellcheck="false"></textarea>
+
+          <label for="substitution-key">Clé (alphabet de 26 lettres)</label>
+          <input
+            id="substitution-key"
+            type="text"
+            value="QWERTYUIOPASDFGHJKLZXCVBNM"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <p class="hint">
+            A est remplacé par la 1re lettre de la clé, B par la 2e, etc. Chaque lettre une seule
+            fois.
+          </p>
+
+          <div class="actions">
+            <button type="submit" data-action="encrypt">Chiffrer</button>
+            <button type="submit" data-action="decrypt">Déchiffrer</button>
+          </div>
+        </form>
+
+        <p class="normalized" id="substitution-normalized" hidden></p>
+        <p class="error" id="substitution-error" role="alert" hidden></p>
+        <output
+          class="result"
+          id="substitution-result"
+          for="substitution-message substitution-key"
+        ></output>
       </section>
     </main>
   </body>
