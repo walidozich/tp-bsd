@@ -4,6 +4,8 @@ Outil de chiffrement et de cryptanalyse classique (TP USTHB), codé entièrement
 JavaScript, **sans aucune bibliothèque de cryptographie**. C'est une page web statique : un onglet
 par algorithme, aucune donnée envoyée sur le réseau.
 
+**Essayer en ligne : https://walidozich.github.io/tp-bsd/** (GitHub Pages, rien à installer).
+
 | Onglet           | Fonctions                                               | Séance   |
 | ---------------- | ------------------------------------------------------- | -------- |
 | César            | chiffrer, déchiffrer, force brute sur les 25 clés       | brique 1 |
