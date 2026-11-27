@@ -229,6 +229,22 @@ test("R5: arrow keys move between tabs (keyboard access)", async () => {
   assert.equal(await evaluate(`document.activeElement.id`), last);
 });
 
+test("R5: every tab stays visible in a narrow window", async () => {
+  for (const width of [900, 500, 380]) {
+    await send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 700,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    const offscreen = await evaluate(`[...document.querySelectorAll("[role=tab]")]
+      .filter((t) => t.getBoundingClientRect().right > document.documentElement.clientWidth)
+      .map((t) => t.id)`);
+    assert.deepEqual(offscreen, [], `width ${width}`);
+  }
+  await send("Emulation.clearDeviceMetricsOverride");
+});
+
 test("R6 via UI: Vigenère examples from the assignment, punctuation kept", async () => {
   assert.equal(
     (await run("vigenere", "ATTAQUE A L'AUBE", "CLE", "encrypt")).result,
