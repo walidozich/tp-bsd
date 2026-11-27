@@ -59,7 +59,10 @@
 
         <p class="normalized" id="caesar-normalized" hidden></p>
         <p class="error" id="caesar-error" role="alert" hidden></p>
-        <output class="result" id="caesar-result" for="caesar-message caesar-key"></output>
+        <div class="result-box">
+          <output class="result" id="caesar-result" for="caesar-message caesar-key"></output>
+          <button type="button" class="copy" data-copy="caesar-result">Copier</button>
+        </div>
         <table class="bruteforce" id="caesar-bruteforce" hidden>
           <caption>
             Force brute : 25 déchiffrements candidats
@@ -106,11 +109,14 @@
 
         <p class="normalized" id="substitution-normalized" hidden></p>
         <p class="error" id="substitution-error" role="alert" hidden></p>
-        <output
-          class="result"
-          id="substitution-result"
-          for="substitution-message substitution-key"
-        ></output>
+        <div class="result-box">
+          <output
+            class="result"
+            id="substitution-result"
+            for="substitution-message substitution-key"
+          ></output>
+          <button type="button" class="copy" data-copy="substitution-result">Copier</button>
+        </div>
       </section>
       <section
         id="panel-transposition"
@@ -144,11 +150,14 @@
 
         <p class="normalized" id="transposition-normalized" hidden></p>
         <p class="error" id="transposition-error" role="alert" hidden></p>
-        <output
-          class="result"
-          id="transposition-result"
-          for="transposition-message transposition-key"
-        ></output>
+        <div class="result-box">
+          <output
+            class="result"
+            id="transposition-result"
+            for="transposition-message transposition-key"
+          ></output>
+          <button type="button" class="copy" data-copy="transposition-result">Copier</button>
+        </div>
         <p class="hint" id="transposition-padding" hidden></p>
       </section>
     </main>

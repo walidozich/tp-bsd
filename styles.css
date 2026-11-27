@@ -143,16 +143,46 @@ input[type="number"] {
   color: var(--error);
 }
 
+.result-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.result-box:has(.result:empty) {
+  display: none;
+}
+
+.copy {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    0.875rem system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: var(--accent);
+}
+
+.copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .result {
   display: block;
-  margin-top: 16px;
+  flex: 1;
+  min-width: 0;
   font: 1.25rem var(--mono);
   letter-spacing: 0.08em;
   word-break: break-all;
-}
-
-.result:empty {
-  display: none;
 }
 
 .actions button.secondary {

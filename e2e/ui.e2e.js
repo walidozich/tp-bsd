@@ -1,0 +1,257 @@
+// Browser tests for the page (R5), driving headless Chrome over the DevTools protocol.
+// No dependency: uses Node's built-in WebSocket and fetch. Requires google-chrome and python3.
+// Run with: npm run test:e2e
+
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const HTTP_PORT = 8199;
+const CDP_PORT = 9339;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let server;
+let chrome;
+let profileDir;
+let ws;
+let nextId = 0;
+const pending = new Map();
+const consoleErrors = [];
+
+async function waitFor(fn, what) {
+  for (let i = 0; i < 50; i++) {
+    const value = await fn().catch(() => undefined);
+    if (value) return value;
+    await sleep(200);
+  }
+  throw new Error(`Timed out waiting for ${what}`);
+}
+
+function send(method, params = {}) {
+  return new Promise((resolve, reject) => {
+    const id = ++nextId;
+    pending.set(id, (msg) =>
+      msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result),
+    );
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+}
+
+async function evaluate(expression) {
+  const res = await send("Runtime.evaluate", {
+    expression,
+    awaitPromise: true,
+    returnByValue: true,
+    userGesture: true,
+  });
+  if (res.exceptionDetails) throw new Error(res.exceptionDetails.exception?.description);
+  return res.result.value;
+}
+
+async function pressKey(key) {
+  for (const type of ["keyDown", "keyUp"]) {
+    await send("Input.dispatchKeyEvent", { type, key, code: key });
+  }
+}
+
+/** Fills a panel's form, clicks an action, returns what the user sees. */
+function run(panel, message, key, action) {
+  return evaluate(`(() => {
+    const $ = (id) => document.getElementById("${panel}-" + id);
+    document.getElementById("tab-${panel}").click();
+    $("message").value = ${JSON.stringify(message)};
+    $("key").value = ${JSON.stringify(key)};
+    document.querySelector('#${panel}-form [data-action="${action}"]').click();
+    const visible = (id) => ($(id) && !$(id).hidden ? $(id).textContent : null);
+    const table = $("bruteforce");
+    return {
+      result: $("result").textContent || null,
+      normalized: visible("normalized"),
+      error: visible("error"),
+      padding: visible("padding"),
+      rows: table && !table.hidden
+        ? [...table.querySelectorAll("tbody tr")].map((r) => [r.cells[0].textContent, r.cells[1].textContent])
+        : null,
+    };
+  })()`);
+}
+
+before(async () => {
+  server = spawn("python3", ["-m", "http.server", String(HTTP_PORT), "--bind", "127.0.0.1"], {
+    cwd: ROOT,
+    stdio: "ignore",
+  });
+  profileDir = mkdtempSync(join(tmpdir(), "cryptobox-e2e-"));
+  chrome = spawn(
+    "google-chrome",
+    [
+      "--headless=new",
+      `--remote-debugging-port=${CDP_PORT}`,
+      `--user-data-dir=${profileDir}`,
+      "--no-first-run",
+      "about:blank",
+    ],
+    { stdio: "ignore" },
+  );
+  await waitFor(() => fetch(`http://127.0.0.1:${HTTP_PORT}/`).then((r) => r.ok), "http server");
+  const targets = await waitFor(
+    () => fetch(`http://127.0.0.1:${CDP_PORT}/json`).then((r) => r.json()),
+    "chrome",
+  );
+  ws = new WebSocket(targets.find((t) => t.type === "page").webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    ws.addEventListener("open", resolve);
+    ws.addEventListener("error", reject);
+  });
+  ws.addEventListener("message", (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.id && pending.has(msg.id)) pending.get(msg.id)(msg);
+    if (msg.method === "Runtime.exceptionThrown")
+      consoleErrors.push(msg.params.exceptionDetails.exception?.description);
+    if (msg.method === "Log.entryAdded" && msg.params.entry.level === "error")
+      consoleErrors.push(msg.params.entry.text);
+  });
+  await send("Runtime.enable");
+  await send("Log.enable");
+  await send("Page.enable");
+  // Headless pages are unfocused; the Clipboard API requires a focused document.
+  await send("Emulation.setFocusEmulationEnabled", { enabled: true });
+  await send("Browser.grantPermissions", {
+    origin: `http://127.0.0.1:${HTTP_PORT}`,
+    permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"],
+  });
+  await send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/` });
+  await waitFor(() => evaluate(`document.readyState === "complete"`), "page load");
+});
+
+after(() => {
+  ws?.close();
+  chrome?.kill();
+  server?.kill();
+  if (profileDir) rmSync(profileDir, { recursive: true, force: true });
+});
+
+test("R2 via UI: Caesar k=3, BONJOUR <-> ERQMRXU", async () => {
+  assert.equal((await run("caesar", "BONJOUR", "3", "encrypt")).result, "ERQMRXU");
+  assert.equal((await run("caesar", "ERQMRXU", "3", "decrypt")).result, "BONJOUR");
+});
+
+test("R1 via UI: normalized message is shown when it differs from the input", async () => {
+  const out = await run("caesar", "Bonjour à tous !", "3", "encrypt");
+  assert.equal(out.normalized, "Message normalisé : BONJOURATOUS");
+  assert.equal(out.result, "ERQMRXUDWRXV");
+});
+
+test("R1/R2 via UI: errors are shown inline in French", async () => {
+  assert.equal(
+    (await run("caesar", "?!", "3", "encrypt")).error,
+    "Le message ne contient aucune lettre A à Z.",
+  );
+  assert.equal(
+    (await run("caesar", "BONJOUR", "1.5", "encrypt")).error,
+    "La clé doit être un nombre entier.",
+  );
+});
+
+test("R2 via UI: brute force renders 25 rows including k=3 BONJOUR", async () => {
+  const out = await run("caesar", "ERQMRXU", "", "bruteforce");
+  assert.equal(out.rows.length, 25);
+  assert.deepEqual(out.rows[2], ["3", "BONJOUR"]);
+});
+
+test("R3 via UI: substitution ATTAQUE <-> QZZQJXT and key errors", async () => {
+  const K = "QWERTYUIOPASDFGHJKLZXCVBNM";
+  assert.equal((await run("substitution", "ATTAQUE", K, "encrypt")).result, "QZZQJXT");
+  assert.equal((await run("substitution", "QZZQJXT", K, "decrypt")).result, "ATTAQUE");
+  assert.equal(
+    (await run("substitution", "ATTAQUE", "QQERTYUIOPASDFGHJKLZXCVBNM", "encrypt")).error,
+    "Lettres en double : Q. Lettres manquantes : W.",
+  );
+});
+
+test("R4 via UI: transposition PORTE, RENDEZVOUSAMIDI <-> ESIEVMRZANOIDUD", async () => {
+  assert.equal(
+    (await run("transposition", "RENDEZVOUSAMIDI", "PORTE", "encrypt")).result,
+    "ESIEVMRZANOIDUD",
+  );
+  assert.equal(
+    (await run("transposition", "ESIEVMRZANOIDUD", "PORTE", "decrypt")).result,
+    "RENDEZVOUSAMIDI",
+  );
+});
+
+test("R4 via UI: decrypting with trailing X warns about padding", async () => {
+  const out = await run("transposition", "BXCXAD", "CAB", "decrypt");
+  assert.equal(out.result, "ABCDXX");
+  assert.match(out.padding, /remplissage/);
+});
+
+test("R5: user input is rendered as text, never as HTML", async () => {
+  await run("substitution", "<img src=x onerror=alert(1)>", "<b>QWERTY", "encrypt");
+  assert.equal(await evaluate(`document.querySelectorAll("main img, main b").length`), 0);
+});
+
+test("R5: one tab per cipher, only the selected panel is visible", async () => {
+  await evaluate(`document.getElementById("tab-substitution").click()`);
+  assert.equal(
+    await evaluate(
+      `[...document.querySelectorAll("[role=tabpanel]")].filter((p) => !p.hidden).map((p) => p.id).join()`,
+    ),
+    "panel-substitution",
+  );
+});
+
+test("R5: arrow keys move between tabs (keyboard access)", async () => {
+  await evaluate(
+    `document.getElementById("tab-caesar").click(); document.getElementById("tab-caesar").focus()`,
+  );
+  await pressKey("ArrowRight");
+  assert.equal(await evaluate(`document.activeElement.id`), "tab-substitution");
+  assert.equal(await evaluate(`document.getElementById("panel-substitution").hidden`), false);
+  await pressKey("ArrowRight");
+  await pressKey("ArrowRight"); // wraps around
+  assert.equal(await evaluate(`document.activeElement.id`), "tab-caesar");
+  await pressKey("ArrowLeft"); // wraps backwards
+  assert.equal(await evaluate(`document.activeElement.id`), "tab-transposition");
+  await pressKey("Home");
+  assert.equal(await evaluate(`document.activeElement.id`), "tab-caesar");
+  await pressKey("End");
+  assert.equal(await evaluate(`document.activeElement.id`), "tab-transposition");
+});
+
+test("R5: copy button is hidden until there is a result", async () => {
+  const visible = () =>
+    evaluate(`document.querySelector('[data-copy="caesar-result"]').checkVisibility()`);
+  await run("caesar", "?!", "3", "encrypt");
+  assert.equal(await visible(), false);
+  await run("caesar", "BONJOUR", "3", "encrypt");
+  assert.equal(await visible(), true);
+});
+
+test("R5: copy button puts the result in the clipboard and confirms", async () => {
+  for (const [panel, message, key, expected] of [
+    ["caesar", "BONJOUR", "3", "ERQMRXU"],
+    ["substitution", "ATTAQUE", "QWERTYUIOPASDFGHJKLZXCVBNM", "QZZQJXT"],
+    ["transposition", "RENDEZVOUSAMIDI", "PORTE", "ESIEVMRZANOIDUD"],
+  ]) {
+    await run(panel, message, key, "encrypt");
+    await evaluate(`document.querySelector('[data-copy="${panel}-result"]').click()`);
+    await waitFor(
+      () =>
+        evaluate(
+          `document.querySelector('[data-copy="${panel}-result"]').textContent.includes("Copié")`,
+        ),
+      "copy confirmation",
+    );
+    assert.equal(await evaluate(`navigator.clipboard.readText()`), expected);
+  }
+});
+
+test("no console errors during the session", () => {
+  assert.deepEqual(consoleErrors, []);
+});

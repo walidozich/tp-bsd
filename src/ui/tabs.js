@@ -1,4 +1,5 @@
 // Tab switching: one tab per cipher, each tab controls one panel.
+// Keyboard: ArrowLeft/ArrowRight (wrapping), Home, End (WAI-ARIA tabs pattern).
 
 export function wireTabs() {
   const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -12,6 +13,23 @@ export function wireTabs() {
     }
   }
 
-  for (const tab of tabs) tab.addEventListener("click", () => select(tab));
+  const keyTargets = {
+    ArrowRight: (i) => (i + 1) % tabs.length,
+    ArrowLeft: (i) => (i - 1 + tabs.length) % tabs.length,
+    Home: () => 0,
+    End: () => tabs.length - 1,
+  };
+
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => select(tab));
+    tab.addEventListener("keydown", (event) => {
+      const target = keyTargets[event.key];
+      if (!target) return;
+      event.preventDefault();
+      const next = tabs[target(tabs.indexOf(tab))];
+      select(next);
+      next.focus();
+    });
+  }
   select(tabs.find((t) => t.getAttribute("aria-selected") === "true") ?? tabs[0]);
 }
