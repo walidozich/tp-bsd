@@ -1,0 +1,171 @@
+# CryptoBox
+
+Outil de chiffrement et de cryptanalyse classique (TP USTHB), codé entièrement à la main en
+JavaScript, **sans aucune bibliothèque de cryptographie**. C'est une page web statique : un onglet
+par algorithme, aucune donnée envoyée sur le réseau.
+
+| Onglet           | Fonctions                                               | Séance   |
+| ---------------- | ------------------------------------------------------- | -------- |
+| César            | chiffrer, déchiffrer, force brute sur les 25 clés       | brique 1 |
+| Substitution     | chiffrer, déchiffrer, validation de la clé (26 lettres) | brique 1 |
+| Transposition    | chiffrer, déchiffrer avec un mot-clé                    | brique 1 |
+| Vigenère         | chiffrer, déchiffrer, ponctuation conservée             | brique 2 |
+| Casseur Vigenère | retrouver la clé (longueur connue), essayer L = 2 à 10  | brique 2 |
+
+## Lancer l'outil
+
+Prérequis : Node.js 24+ (tests, lint), Python 3 (petit serveur local), un navigateur récent.
+
+```sh
+git clone https://github.com/walidozich/tp-bsd.git
+cd tp-bsd
+npm install      # outils de développement uniquement (ESLint, Prettier)
+npm start        # puis ouvrir http://127.0.0.1:8137
+```
+
+Ouvrir `index.html` par double-clic (`file://`) **ne marche pas** : les navigateurs bloquent les
+modules JavaScript chargés depuis `file://`. Il faut passer par `npm start`.
+
+Tests :
+
+```sh
+npm test           # 56 tests de la logique (Node, sans navigateur)
+npm run test:e2e   # 19 tests de l'interface dans Chrome headless (nécessite google-chrome)
+npm run lint       # ESLint
+```
+
+## Conventions
+
+- Alphabet `A` à `Z`, rang `A = 0`, …, `Z = 25`. Toute saisie est mise en majuscules et les accents
+  sont retirés (`É` → `E`, `Ç` → `C`, `Œ` → `OE`). Le texte normalisé est affiché s'il diffère de la
+  saisie.
+- **César, substitution, transposition** : tout ce qui n'est pas une lettre est supprimé.
+- **Vigenère** : espaces, chiffres et ponctuation sont **recopiés tels quels** et ne consomment pas
+  de lettre de clé (`Clé à l'école` devient `CLE A L'ECOLE`).
+
+## Comment fonctionnent les algorithmes
+
+Toute la logique est dans `src/ciphers/` : des fonctions pures (texte en entrée, texte en sortie),
+sans accès à la page. L'interface (`src/ui/`) ne fait que lire les champs et afficher les
+résultats. Les erreurs de clé sont levées en `RangeError` avec un message en français, affiché sous
+le formulaire.
+
+### César (`src/ciphers/caesar.js`)
+
+Chaque lettre est décalée de `k` : `C = (M + k) mod 26`, et `M = (C − k) mod 26` pour déchiffrer.
+Le modulo est « mathématique » (`((x % 26) + 26) % 26`) pour que les clés négatives ou supérieures à
+25 marchent aussi.
+
+**Force brute** : on déchiffre avec `k = 1` à `25` et on affiche les 25 candidats dans un tableau ;
+le texte lisible donne la clé.
+
+![César, force brute](docs/screenshots/cesar-force-brute.png)
+
+### Substitution (`src/ciphers/substitution.js`)
+
+La clé est un alphabet de 26 lettres : `A` devient `clé[0]`, `B` devient `clé[1]`, etc. Pour
+déchiffrer, on construit la table inverse (`inverse[clé[i]] = i`). Avant tout, la clé est vérifiée :
+exactement 26 lettres, chacune une seule fois ; sinon l'outil indique la longueur reçue, ou les
+lettres en double et celles qui manquent.
+
+![Substitution](docs/screenshots/substitution.png)
+
+### Transposition par colonnes (`src/ciphers/transposition.js`)
+
+1. On écrit le message en lignes sous le mot-clé ; la dernière ligne est complétée par des `X`.
+2. On numérote les colonnes dans l'ordre alphabétique des lettres du mot-clé (lettres égales : de
+   gauche à droite, grâce au tri stable de JavaScript).
+3. On lit chaque colonne de haut en bas, dans cet ordre.
+
+Exemple `PORTE` : ordre E, O, P, R, T. `RENDE / ZVOUS / AMIDI` se lit `ESI EVM RZA NOI DUD`.
+Le déchiffrement remplit la grille colonne par colonne dans le même ordre, puis la lit ligne par
+ligne. Les `X` de remplissage ne sont pas retirés (impossible de les distinguer d'un vrai `X`).
+
+![Transposition](docs/screenshots/transposition.png)
+
+### Vigenère (`src/ciphers/vigenere.js`)
+
+`C = (M + clé[j]) mod 26`, où `j` est un compteur qui **n'avance que sur les lettres** : sur un
+espace, une virgule ou un chiffre, le caractère est recopié et `j` ne bouge pas.
+
+| Clé   | Clair              | Chiffré            |
+| ----- | ------------------ | ------------------ |
+| `CLE` | `ATTAQUE A L'AUBE` | `CEXCBYG L P'CFFG` |
+| `TP`  | `LA CLE, 14H`      | `EP VAX, 14W`      |
+
+![Vigenère](docs/screenshots/vigenere.png)
+
+### Casseur de Vigenère (`src/ciphers/vigenere-breaker.js`)
+
+**Longueur de clé `L` connue** (`breakVigenere`) :
+
+1. On garde seulement les lettres du texte chiffré.
+2. On découpe en `L` colonnes : lettres 1, 1+L, 1+2L… dans la colonne 1, lettres 2, 2+L… dans la
+   colonne 2, etc. Chaque colonne a été chiffrée avec **une seule** lettre de clé : c'est un César.
+3. On compte les 26 lettres de chaque colonne. En français le `E` est de loin la lettre la plus
+   fréquente (environ 15 à 18 %), donc la lettre la plus fréquente d'une colonne est un `E` chiffré.
+   En cas d'égalité, la première lettre dans l'ordre alphabétique est retenue.
+4. Décalage = cette lettre − `E` (on ajoute 26 si c'est négatif) ; la lettre de clé est la lettre
+   de ce rang.
+5. On assemble les `L` lettres : c'est la clé. L'outil déchiffre aussitôt le texte avec le module
+   Vigenère pour vérifier qu'il est lisible, et affiche le tableau de chaque colonne.
+
+![Casseur, longueur connue](docs/screenshots/casseur-longueur-connue.png)
+
+**Longueur inconnue** (`searchKeyLengths`) : on applique le casseur pour `L = 2` à `10` et on
+affiche, pour chaque `L`, la clé trouvée et le début du texte déchiffré. La bonne longueur est la
+**plus petite** qui donne un texte lisible : ses multiples donnent aussi un texte lisible (la clé
+répétée, par exemple `CLE` puis `CLECLE`). Le bouton « Choisir » relance le casseur complet pour
+cette longueur.
+
+![Casseur, longueur inconnue](docs/screenshots/casseur-longueur-inconnue.png)
+
+Limite : la méthode est statistique. Sur un texte trop court, ou dont chaque colonne contient peu
+de lettres, le `E` peut ne pas être majoritaire et une lettre de clé peut être fausse.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser["Navigateur (index.html)"]
+    MAIN["src/ui/main.js"] --> TABS["tabs.js<br/>onglets, clavier"]
+    MAIN --> UIC["caesar.js"]
+    MAIN --> UIS["substitution.js"]
+    MAIN --> UIT["transposition.js"]
+    MAIN --> UIV["vigenere.js"]
+    MAIN --> UIB["breaker.js"]
+    MAIN --> CPY["copy.js<br/>bouton Copier"]
+    UIC & UIS & UIT & UIV & UIB --> COM["common.js<br/>affichage, erreurs"]
+  end
+  subgraph Core["src/ciphers + src/text.js (logique pure, sans DOM)"]
+    TXT["text.js<br/>normalize, normalizeKeepSymbols, mod"]
+    CAE["caesar.js"]
+    SUB["substitution.js"]
+    TRA["transposition.js"]
+    VIG["vigenere.js"]
+    BRK["vigenere-breaker.js"]
+  end
+  UIC --> CAE
+  UIS --> SUB
+  UIT --> TRA
+  UIV --> VIG
+  UIB --> BRK
+  UIB --> VIG
+  CAE & SUB & TRA & VIG & BRK --> TXT
+  TESTS["test/*.test.js<br/>node --test"] --> Core
+  E2E["e2e/*.e2e.js<br/>Chrome headless"] --> Browser
+```
+
+```mermaid
+flowchart TD
+  A["Texte chiffré + L"] --> B["Garder les lettres A-Z"]
+  B --> C["Découper en L colonnes<br/>(lettre i dans la colonne i mod L)"]
+  C --> D["Compter les lettres de chaque colonne"]
+  D --> E["Lettre la plus fréquente = E chiffré"]
+  E --> F["Décalage = lettre − E (mod 26)<br/>→ lettre de clé"]
+  F --> G["Clé = les L lettres"]
+  G --> H["Déchiffrer avec Vigenère<br/>et vérifier que c'est lisible"]
+```
+
+Chaque nouvel algorithme = un module dans `src/ciphers/` + un onglet dans `src/ui/`, sans
+toucher aux autres.
