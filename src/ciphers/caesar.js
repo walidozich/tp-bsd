@@ -1,7 +1,7 @@
 // Caesar cipher: C = (M + k) mod 26, M = (C - k) mod 26.
 // Input must already be normalized (A-Z only).
 
-import { toIndex, fromIndex, mod } from "../text.js";
+import { mod } from "../text.js";
 
 function assertKey(k) {
   if (!Number.isInteger(k)) {
@@ -9,12 +9,17 @@ function assertKey(k) {
   }
 }
 
+const A = 65;
+const decoder = new TextDecoder();
+
 function shift(text, k) {
-  let out = "";
-  for (const letter of text) {
-    out += fromIndex(mod(toIndex(letter) + k, 26));
-  }
-  return out;
+  // Shifted alphabet computed once (as character codes), then one lookup per letter.
+  // Filling a byte array and decoding it once is far faster than 100 000 string appends.
+  const shifted = new Uint8Array(26);
+  for (let i = 0; i < 26; i++) shifted[i] = A + mod(i + k, 26);
+  const out = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) out[i] = shifted[text.charCodeAt(i) - A];
+  return decoder.decode(out);
 }
 
 export function caesarEncrypt(text, k) {

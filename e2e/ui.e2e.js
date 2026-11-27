@@ -299,6 +299,12 @@ test("R8 via UI: L = 2..10 table, then Choisir runs the breaker for that length"
     ["2", "3", "4", "5", "6", "7", "8", "9", "10"],
   );
   assert.deepEqual(rows[5], ["7", "LIMONAD"]);
+  assert.match(
+    await evaluate(
+      `document.querySelector("#breaker-search tbody tr:nth-child(6) td.preview").textContent`,
+    ),
+    /^LE MATIN, LA PETITE VILLE SE REVEILLE/,
+  );
   await evaluate(`document.querySelector('#breaker-search [data-length="7"]').click()`);
   assert.equal(await evaluate(`document.getElementById("breaker-key").value`), "7");
   assert.equal(await evaluate(`document.getElementById("breaker-result").textContent`), "LIMONAD");
@@ -341,6 +347,49 @@ test("R5: copy button puts the result in the clipboard and confirms", async () =
     );
     assert.equal(await evaluate(`navigator.clipboard.readText()`), expected);
   }
+});
+
+test("spec performance target: every operation under 100 ms on 100 000 characters", async () => {
+  const AZ = JSON.stringify("RENDEZVOUSAMIDIPILE".repeat(5300).slice(0, 100000));
+  const FR = JSON.stringify(
+    "LE MATIN, LA PETITE VILLE SE REVEILLE LENTEMENT SOUS UNE LUMIERE DOUCE. "
+      .repeat(1400)
+      .slice(0, 100000),
+  );
+  const K = "QWERTYUIOPASDFGHJKLZXCVBNM";
+  const cases = [
+    ["caesar", AZ, "3", "encrypt"],
+    ["caesar", AZ, "3", "decrypt"],
+    ["caesar", AZ, "", "bruteforce"],
+    ["substitution", AZ, K, "encrypt"],
+    ["substitution", AZ, K, "decrypt"],
+    ["transposition", AZ, "PORTE", "encrypt"],
+    ["transposition", AZ, "PORTE", "decrypt"],
+    ["vigenere", FR, "JKOTHTLYK", "encrypt"],
+    ["vigenere", FR, "JKOTHTLYK", "decrypt"],
+    ["breaker", FR, "5", "break"],
+    ["breaker", FR, "", "search"],
+  ];
+  const slow = [];
+  for (const [panel, message, key, action] of cases) {
+    const runs = [];
+    for (let i = 0; i < 3; i++) {
+      runs.push(
+        await evaluate(`(() => {
+          document.getElementById("tab-${panel}").click();
+          document.getElementById("${panel}-message").value = ${message};
+          document.getElementById("${panel}-key").value = ${JSON.stringify(key)};
+          const button = document.querySelector('#${panel}-form [data-action="${action}"]');
+          const t0 = performance.now();
+          button.click();
+          return performance.now() - t0;
+        })()`),
+      );
+    }
+    const median = runs.sort((a, b) => a - b)[1];
+    if (median >= 100) slow.push(`${panel} ${action}: ${Math.round(median)} ms`);
+  }
+  assert.deepEqual(slow, []);
 });
 
 test("no console errors during the session", () => {

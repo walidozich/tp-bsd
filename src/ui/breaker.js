@@ -51,7 +51,10 @@ export function wireBreaker() {
         const tr = document.createElement("tr");
         const th = cell("th", String(length));
         th.scope = "row";
-        const preview = vigenereDecrypt(text, key).replace(/\s+/g, " ").slice(0, PREVIEW_LENGTH);
+        // Only the start is shown, so only the start is decrypted (the key position depends
+        // only on the letters before, so this equals the start of the full decryption).
+        const head = text.slice(0, PREVIEW_LENGTH * 3);
+        const preview = vigenereDecrypt(head, key).replace(/\s+/g, " ").slice(0, PREVIEW_LENGTH);
         const pick = cell("button", "Choisir");
         pick.type = "button";
         pick.className = "pick";
