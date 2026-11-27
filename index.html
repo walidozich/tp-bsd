@@ -41,6 +41,9 @@
       <button role="tab" id="tab-vigenere" aria-controls="panel-vigenere" aria-selected="false">
         Vigenère
       </button>
+      <button role="tab" id="tab-breaker" aria-controls="panel-breaker" aria-selected="false">
+        Casseur Vigenère
+      </button>
     </nav>
 
     <main>
@@ -197,6 +200,61 @@
             for="vigenere-message vigenere-key"
           ></output>
           <button type="button" class="copy" data-copy="vigenere-result">Copier</button>
+        </div>
+      </section>
+
+      <section
+        id="panel-breaker"
+        role="tabpanel"
+        aria-labelledby="tab-breaker"
+        class="panel"
+        hidden
+      >
+        <form id="breaker-form" novalidate>
+          <label for="breaker-message">Texte chiffré (français, assez long)</label>
+          <textarea id="breaker-message" rows="8" spellcheck="false"></textarea>
+
+          <label for="breaker-key">Longueur de la clé L</label>
+          <input id="breaker-key" type="number" min="1" step="1" value="5" />
+          <p class="hint">
+            Seules les lettres comptent. Le texte est découpé en L colonnes ; dans chaque colonne la
+            lettre la plus fréquente est un E chiffré.
+          </p>
+
+          <div class="actions">
+            <button type="submit" data-action="break">Trouver la clé</button>
+          </div>
+        </form>
+
+        <p class="error" id="breaker-error" role="alert" hidden></p>
+        <div id="breaker-output" hidden>
+          <h2 class="output-title">Clé trouvée</h2>
+          <div class="result-box">
+            <output class="result" id="breaker-result" for="breaker-message breaker-key"></output>
+            <button type="button" class="copy" data-copy="breaker-result">Copier</button>
+          </div>
+
+          <table class="bruteforce" id="breaker-columns">
+            <caption>
+              Analyse des colonnes
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Colonne</th>
+                <th scope="col">Lettre la plus fréquente</th>
+                <th scope="col">Occurrences</th>
+                <th scope="col">Décalage (lettre − E)</th>
+                <th scope="col">Lettre de clé</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+
+          <h2 class="output-title">Texte déchiffré avec cette clé</h2>
+          <div class="result-box">
+            <output class="result result-text" id="breaker-plaintext"></output>
+            <button type="button" class="copy" data-copy="breaker-plaintext">Copier</button>
+          </div>
         </div>
       </section>
     </main>

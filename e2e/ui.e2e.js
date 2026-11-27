@@ -9,6 +9,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FRENCH_TEXT } from "../test/fixtures/french.js";
+import { vigenereEncrypt } from "../src/ciphers/vigenere.js";
+import { normalizeKeepSymbols } from "../src/text.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HTTP_PORT = 8199;
@@ -244,6 +247,29 @@ test("R6 via UI: accents removed and shown, key normalized, empty key rejected",
     (await run("vigenere", "BONJOUR", "123", "encrypt")).error,
     "La clé doit contenir au moins une lettre.",
   );
+});
+
+test("R7 via UI: breaker finds the key, shows the column table and the decrypted text", async () => {
+  const plain = normalizeKeepSymbols(FRENCH_TEXT);
+  const out = await run("breaker", vigenereEncrypt(plain, "BRUTE"), "5", "break");
+  assert.equal(out.result, "BRUTE");
+  assert.equal(out.error, null);
+  const table = await evaluate(
+    `[...document.querySelectorAll("#breaker-columns tbody tr")].map((r) => [...r.cells].map((c) => c.textContent))`,
+  );
+  assert.equal(table.length, 5);
+  assert.deepEqual(
+    table.map((r) => r[4]),
+    ["B", "R", "U", "T", "E"],
+  );
+  assert.equal(await evaluate(`document.getElementById("breaker-plaintext").textContent`), plain);
+});
+
+test("R7 via UI: invalid length and empty text show an error", async () => {
+  const noLength = await run("breaker", "ABCDEF", "", "break");
+  assert.match(noLength.error, /entier/);
+  assert.equal(await evaluate(`document.getElementById("breaker-output").hidden`), true);
+  assert.match((await run("breaker", "123 ?", "3", "break")).error, /aucune lettre/);
 });
 
 test("R5: copy button is hidden until there is a result", async () => {

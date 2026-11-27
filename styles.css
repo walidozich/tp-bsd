@@ -247,3 +247,8 @@ input[type="number"] {
 .bruteforce tbody tr:hover {
   background: var(--bg);
 }
+
+.output-title {
+  margin: 24px 0 0;
+  font-size: 1rem;
+}
