@@ -210,18 +210,40 @@ test("R5: arrow keys move between tabs (keyboard access)", async () => {
   await evaluate(
     `document.getElementById("tab-caesar").click(); document.getElementById("tab-caesar").focus()`,
   );
+  const tabIds = await evaluate(`[...document.querySelectorAll("[role=tab]")].map((t) => t.id)`);
+  const last = tabIds.at(-1);
   await pressKey("ArrowRight");
   assert.equal(await evaluate(`document.activeElement.id`), "tab-substitution");
   assert.equal(await evaluate(`document.getElementById("panel-substitution").hidden`), false);
-  await pressKey("ArrowRight");
-  await pressKey("ArrowRight"); // wraps around
-  assert.equal(await evaluate(`document.activeElement.id`), "tab-caesar");
-  await pressKey("ArrowLeft"); // wraps backwards
-  assert.equal(await evaluate(`document.activeElement.id`), "tab-transposition");
+  for (let i = 0; i < tabIds.length; i++) await pressKey("ArrowRight"); // full cycle, wraps around
+  assert.equal(await evaluate(`document.activeElement.id`), "tab-substitution");
   await pressKey("Home");
   assert.equal(await evaluate(`document.activeElement.id`), "tab-caesar");
+  await pressKey("ArrowLeft"); // wraps backwards
+  assert.equal(await evaluate(`document.activeElement.id`), last);
+  await pressKey("Home");
   await pressKey("End");
-  assert.equal(await evaluate(`document.activeElement.id`), "tab-transposition");
+  assert.equal(await evaluate(`document.activeElement.id`), last);
+});
+
+test("R6 via UI: Vigenère examples from the assignment, punctuation kept", async () => {
+  assert.equal(
+    (await run("vigenere", "ATTAQUE A L'AUBE", "CLE", "encrypt")).result,
+    "CEXCBYG L P'CFFG",
+  );
+  assert.equal((await run("vigenere", "LA CLE, 14H", "TP", "encrypt")).result, "EP VAX, 14W");
+  assert.equal((await run("vigenere", "EP VAX, 14W", "TP", "decrypt")).result, "LA CLE, 14H");
+});
+
+test("R6 via UI: accents removed and shown, key normalized, empty key rejected", async () => {
+  const out = await run("vigenere", "Clé à l'école", "c l e", "encrypt");
+  assert.match(out.normalized, /CLE A L'ECOLE/);
+  assert.match(out.normalized, /Clé normalisée : CLE/);
+  assert.equal(out.result, "EWI C W'IEZPG");
+  assert.equal(
+    (await run("vigenere", "BONJOUR", "123", "encrypt")).error,
+    "La clé doit contenir au moins une lettre.",
+  );
 });
 
 test("R5: copy button is hidden until there is a result", async () => {

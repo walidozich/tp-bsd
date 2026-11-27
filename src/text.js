@@ -5,13 +5,26 @@ const A = 65;
 // Ligatures that NFD does not decompose into a base letter.
 const LIGATURES = { Œ: "OE", Æ: "AE", ß: "SS" };
 
-/** Uppercase, strip diacritics, expand ligatures, keep only A-Z. */
-export function normalize(input) {
+function stripAccents(input) {
   return input
     .toUpperCase()
     .replace(/[ŒÆß]/g, (c) => LIGATURES[c])
     .normalize("NFD")
-    .replace(/[^A-Z]/g, "");
+    .replace(/\p{M}/gu, "");
+}
+
+/** Uppercase, strip diacritics, expand ligatures, keep only A-Z (brique 1 ciphers). */
+export function normalize(input) {
+  return stripAccents(input).replace(/[^A-Z]/g, "");
+}
+
+/** Uppercase, strip diacritics, expand ligatures, keep every other character (Vigenère). */
+export function normalizeKeepSymbols(input) {
+  return stripAccents(input);
+}
+
+export function isLetter(char) {
+  return char >= "A" && char <= "Z";
 }
 
 export function toIndex(letter) {

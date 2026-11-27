@@ -38,6 +38,9 @@
       >
         Transposition
       </button>
+      <button role="tab" id="tab-vigenere" aria-controls="panel-vigenere" aria-selected="false">
+        Vigenère
+      </button>
     </nav>
 
     <main>
@@ -159,6 +162,42 @@
           <button type="button" class="copy" data-copy="transposition-result">Copier</button>
         </div>
         <p class="hint" id="transposition-padding" hidden></p>
+      </section>
+
+      <section
+        id="panel-vigenere"
+        role="tabpanel"
+        aria-labelledby="tab-vigenere"
+        class="panel"
+        hidden
+      >
+        <form id="vigenere-form" novalidate>
+          <label for="vigenere-message">Message</label>
+          <textarea id="vigenere-message" rows="5" spellcheck="false"></textarea>
+
+          <label for="vigenere-key">Clé</label>
+          <input id="vigenere-key" type="text" value="CLE" autocomplete="off" spellcheck="false" />
+          <p class="hint">
+            Majuscules, accents retirés. Espaces, chiffres et ponctuation sont recopiés tels quels
+            et ne consomment pas de lettre de clé.
+          </p>
+
+          <div class="actions">
+            <button type="submit" data-action="encrypt">Chiffrer</button>
+            <button type="submit" data-action="decrypt">Déchiffrer</button>
+          </div>
+        </form>
+
+        <p class="normalized" id="vigenere-normalized" hidden></p>
+        <p class="error" id="vigenere-error" role="alert" hidden></p>
+        <div class="result-box">
+          <output
+            class="result result-text"
+            id="vigenere-result"
+            for="vigenere-message vigenere-key"
+          ></output>
+          <button type="button" class="copy" data-copy="vigenere-result">Copier</button>
+        </div>
       </section>
     </main>
   </body>

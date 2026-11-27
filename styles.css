@@ -185,6 +185,15 @@ input[type="number"] {
   word-break: break-all;
 }
 
+/* Results that keep spaces, punctuation and line breaks (Vigenère). */
+.result-text {
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
 .actions button.secondary {
   background: none;
   color: var(--accent);
