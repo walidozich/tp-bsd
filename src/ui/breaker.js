@@ -1,7 +1,9 @@
 import { normalizeKeepSymbols } from "../text.js";
-import { breakVigenere } from "../ciphers/vigenere-breaker.js";
+import { breakVigenere, searchKeyLengths } from "../ciphers/vigenere-breaker.js";
 import { vigenereDecrypt } from "../ciphers/vigenere.js";
 import { show, runCipher } from "./common.js";
+
+const PREVIEW_LENGTH = 70;
 
 function cell(tag, text) {
   const el = document.createElement(tag);
@@ -16,23 +18,15 @@ export function wireBreaker() {
   const error = document.getElementById("breaker-error");
   const output = document.getElementById("breaker-output");
   const keyOut = document.getElementById("breaker-result");
-  const tbody = document.querySelector("#breaker-columns tbody");
+  const columnsBody = document.querySelector("#breaker-columns tbody");
   const plaintext = document.getElementById("breaker-plaintext");
+  const search = document.getElementById("breaker-search");
+  const searchBody = search.querySelector("tbody");
+  const breakButton = form.querySelector('[data-action="break"]');
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    show(error, "");
-    output.hidden = true;
-
-    const text = normalizeKeepSymbols(message.value);
-    const raw = lengthInput.value.trim();
-    const length = raw === "" ? NaN : Number(raw);
-
-    const found = runCipher(error, () => breakVigenere(text, length));
-    if (found === null) return;
-
+  function showBreak(text, found) {
     keyOut.textContent = found.key;
-    tbody.replaceChildren(
+    columnsBody.replaceChildren(
       ...found.columns.map((c, i) => {
         const tr = document.createElement("tr");
         const th = cell("th", String(i + 1));
@@ -49,5 +43,58 @@ export function wireBreaker() {
     );
     plaintext.textContent = vigenereDecrypt(text, found.key);
     output.hidden = false;
+  }
+
+  function showSearch(text, rows) {
+    searchBody.replaceChildren(
+      ...rows.map(({ length, key }) => {
+        const tr = document.createElement("tr");
+        const th = cell("th", String(length));
+        th.scope = "row";
+        const preview = vigenereDecrypt(text, key).replace(/\s+/g, " ").slice(0, PREVIEW_LENGTH);
+        const pick = cell("button", "Choisir");
+        pick.type = "button";
+        pick.className = "pick";
+        pick.dataset.length = String(length);
+        pick.addEventListener("click", () => {
+          lengthInput.value = String(length);
+          form.requestSubmit(breakButton);
+        });
+        const action = document.createElement("td");
+        action.append(pick);
+        const keyCell = cell("td", key);
+        keyCell.className = "key";
+        const previewCell = cell("td", `${preview}…`);
+        previewCell.className = "preview";
+        tr.append(th, keyCell, previewCell, action);
+        return tr;
+      }),
+    );
+    search.hidden = false;
+  }
+
+  // Results belong to one ciphertext: clear them as soon as it changes.
+  message.addEventListener("input", () => {
+    output.hidden = true;
+    search.hidden = true;
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    show(error, "");
+    output.hidden = true;
+    const text = normalizeKeepSymbols(message.value);
+
+    if (event.submitter?.dataset.action === "search") {
+      const rows = runCipher(error, () => searchKeyLengths(text));
+      if (rows !== null) showSearch(text, rows);
+      else search.hidden = true;
+      return;
+    }
+
+    const raw = lengthInput.value.trim();
+    const length = raw === "" ? NaN : Number(raw);
+    const found = runCipher(error, () => breakVigenere(text, length));
+    if (found !== null) showBreak(text, found);
   });
 }

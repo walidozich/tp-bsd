@@ -45,3 +45,20 @@ export function breakVigenere(ciphertext, length) {
   });
   return { key: columns.map((c) => c.keyLetter).join(""), columns };
 }
+
+/**
+ * Unknown key length: runs the breaker for L = 2..10 (skipping L longer than the text).
+ * Returns [{ length, key }]. The right length is the smallest one giving readable text;
+ * its multiples also read well (the key repeated), which is why the smallest is kept.
+ */
+export function searchKeyLengths(ciphertext) {
+  const letterCount = [...ciphertext].filter(isLetter).length;
+  if (letterCount === 0) {
+    throw new RangeError("Le texte chiffré ne contient aucune lettre A à Z.");
+  }
+  const rows = [];
+  for (let length = 2; length <= Math.min(10, letterCount); length++) {
+    rows.push({ length, key: breakVigenere(ciphertext, length).key });
+  }
+  return rows;
+}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { breakVigenere } from "../src/ciphers/vigenere-breaker.js";
+import { breakVigenere, searchKeyLengths } from "../src/ciphers/vigenere-breaker.js";
 import { vigenereEncrypt, vigenereDecrypt } from "../src/ciphers/vigenere.js";
 import { normalizeKeepSymbols } from "../src/text.js";
 import { FRENCH_TEXT } from "./fixtures/french.js";
@@ -54,4 +54,38 @@ test("R7: invalid inputs are rejected", () => {
   assert.throws(() => breakVigenere("ABCDEF", 0), RangeError);
   assert.throws(() => breakVigenere("ABCDEF", 1.5), RangeError);
   assert.throws(() => breakVigenere("ABC", 4), RangeError); // L > number of letters
+});
+
+test("R8: tries every key length from 2 to 10", () => {
+  const cipher = vigenereEncrypt(PLAIN, "SECRET");
+  assert.deepEqual(
+    searchKeyLengths(cipher).map((c) => c.length),
+    [2, 3, 4, 5, 6, 7, 8, 9, 10],
+  );
+});
+
+test("R8: the true length gives the true key; its multiples give the key repeated", () => {
+  const rows = searchKeyLengths(vigenereEncrypt(PLAIN, "CLE"));
+  const keyFor = (l) => rows.find((r) => r.length === l).key;
+  assert.equal(keyFor(3), "CLE");
+  assert.equal(keyFor(6), "CLECLE");
+  assert.equal(keyFor(9), "CLECLECLE");
+  // Wrong lengths do not give a repetition of the true key.
+  assert.notEqual(keyFor(4), "CLEC");
+});
+
+test("R8: an unknown 7-letter key is found at L = 7", () => {
+  const rows = searchKeyLengths(vigenereEncrypt(PLAIN, "LIMONAD"));
+  assert.equal(rows.find((r) => r.length === 7).key, "LIMONAD");
+});
+
+test("R8: lengths longer than the number of letters are skipped", () => {
+  assert.deepEqual(
+    searchKeyLengths("ABCD").map((c) => c.length),
+    [2, 3, 4],
+  );
+});
+
+test("R8: a text without letters is rejected", () => {
+  assert.throws(() => searchKeyLengths("123 !"), RangeError);
 });

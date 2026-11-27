@@ -252,3 +252,35 @@ input[type="number"] {
   margin: 24px 0 0;
   font-size: 1rem;
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bruteforce .pick {
+  padding: 2px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: none;
+  color: var(--accent);
+  font:
+    0.875rem system-ui,
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bruteforce td.key {
+  white-space: nowrap;
+  word-break: normal;
+}
+
+.bruteforce td.preview {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}

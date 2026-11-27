@@ -272,6 +272,33 @@ test("R7 via UI: invalid length and empty text show an error", async () => {
   assert.match((await run("breaker", "123 ?", "3", "break")).error, /aucune lettre/);
 });
 
+test("R8 via UI: L = 2..10 table, then Choisir runs the breaker for that length", async () => {
+  const plain = normalizeKeepSymbols(FRENCH_TEXT);
+  await run("breaker", vigenereEncrypt(plain, "LIMONAD"), "", "search");
+  const rows = await evaluate(
+    `[...document.querySelectorAll("#breaker-search tbody tr")].map((r) => [r.cells[0].textContent, r.cells[1].textContent])`,
+  );
+  assert.deepEqual(
+    rows.map((r) => r[0]),
+    ["2", "3", "4", "5", "6", "7", "8", "9", "10"],
+  );
+  assert.deepEqual(rows[5], ["7", "LIMONAD"]);
+  await evaluate(`document.querySelector('#breaker-search [data-length="7"]').click()`);
+  assert.equal(await evaluate(`document.getElementById("breaker-key").value`), "7");
+  assert.equal(await evaluate(`document.getElementById("breaker-result").textContent`), "LIMONAD");
+  assert.equal(await evaluate(`document.getElementById("breaker-plaintext").textContent`), plain);
+});
+
+test("R8 via UI: editing the ciphertext clears stale results", async () => {
+  await run("breaker", vigenereEncrypt(normalizeKeepSymbols(FRENCH_TEXT), "CLE"), "", "search");
+  await evaluate(`(() => {
+    const m = document.getElementById("breaker-message");
+    m.value += " ";
+    m.dispatchEvent(new Event("input"));
+  })()`);
+  assert.equal(await evaluate(`document.getElementById("breaker-search").hidden`), true);
+});
+
 test("R5: copy button is hidden until there is a result", async () => {
   const visible = () =>
     evaluate(`document.querySelector('[data-copy="caesar-result"]').checkVisibility()`);
