@@ -32,7 +32,7 @@ Tests :
 
 ```sh
 npm test           # 56 tests de la logique (Node, sans navigateur)
-npm run test:e2e   # 19 tests de l'interface dans Chrome headless (nécessite google-chrome)
+npm run test:e2e   # 20 tests de l'interface dans Chrome headless (nécessite google-chrome)
 npm run lint       # ESLint
 ```
 
