@@ -30,6 +30,14 @@
       >
         Substitution
       </button>
+      <button
+        role="tab"
+        id="tab-transposition"
+        aria-controls="panel-transposition"
+        aria-selected="false"
+      >
+        Transposition
+      </button>
     </nav>
 
     <main>
@@ -103,6 +111,45 @@
           id="substitution-result"
           for="substitution-message substitution-key"
         ></output>
+      </section>
+      <section
+        id="panel-transposition"
+        role="tabpanel"
+        aria-labelledby="tab-transposition"
+        class="panel"
+        hidden
+      >
+        <form id="transposition-form" novalidate>
+          <label for="transposition-message">Message</label>
+          <textarea id="transposition-message" rows="4" spellcheck="false"></textarea>
+
+          <label for="transposition-key">Mot-clé</label>
+          <input
+            id="transposition-key"
+            type="text"
+            value="PORTE"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <p class="hint">
+            Message écrit en lignes sous le mot-clé (dernière ligne complétée par des X), colonnes
+            lues dans l'ordre alphabétique du mot-clé. Lettres égales : de gauche à droite.
+          </p>
+
+          <div class="actions">
+            <button type="submit" data-action="encrypt">Chiffrer</button>
+            <button type="submit" data-action="decrypt">Déchiffrer</button>
+          </div>
+        </form>
+
+        <p class="normalized" id="transposition-normalized" hidden></p>
+        <p class="error" id="transposition-error" role="alert" hidden></p>
+        <output
+          class="result"
+          id="transposition-result"
+          for="transposition-message transposition-key"
+        ></output>
+        <p class="hint" id="transposition-padding" hidden></p>
       </section>
     </main>
   </body>
