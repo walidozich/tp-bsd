@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>CryptoBox</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="src/ui/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>CryptoBox</h1>
+      <p class="subtitle">Chiffrements classiques. Alphabet A à Z, sans espaces ni accents.</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Chiffrements">
+      <button role="tab" id="tab-caesar" aria-controls="panel-caesar" aria-selected="true">
+        César
+      </button>
+    </nav>
+
+    <main>
+      <section id="panel-caesar" role="tabpanel" aria-labelledby="tab-caesar" class="panel">
+        <form id="caesar-form" novalidate>
+          <label for="caesar-message">Message</label>
+          <textarea id="caesar-message" rows="4" spellcheck="false"></textarea>
+
+          <label for="caesar-key">Clé k</label>
+          <input id="caesar-key" type="number" step="1" value="3" />
+
+          <div class="actions">
+            <button type="submit" data-action="encrypt">Chiffrer</button>
+            <button type="submit" data-action="decrypt">Déchiffrer</button>
+          </div>
+        </form>
+
+        <p class="normalized" id="caesar-normalized" hidden></p>
+        <p class="error" id="caesar-error" role="alert" hidden></p>
+        <output class="result" id="caesar-result" for="caesar-message caesar-key"></output>
+      </section>
+    </main>
+  </body>
+</html>

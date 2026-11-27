@@ -1,0 +1,9 @@
+plan.md
+spec.md
+.claude/
+CLAUDE.md
+credentials.md
+.env
+node_modules/
+README.md
+SETUP.md
