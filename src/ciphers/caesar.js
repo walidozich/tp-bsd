@@ -26,3 +26,12 @@ export function caesarDecrypt(text, k) {
   assertKey(k);
   return shift(text, -k);
 }
+
+/** Every candidate decryption for k = 1..25 (k = 0 is the ciphertext itself). */
+export function caesarBruteForce(text) {
+  const rows = [];
+  for (let key = 1; key <= 25; key++) {
+    rows.push({ key, plaintext: shift(text, -key) });
+  }
+  return rows;
+}

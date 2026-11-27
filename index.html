@@ -36,12 +36,26 @@
           <div class="actions">
             <button type="submit" data-action="encrypt">Chiffrer</button>
             <button type="submit" data-action="decrypt">Déchiffrer</button>
+            <button type="submit" data-action="bruteforce" class="secondary">Force brute</button>
           </div>
+          <p class="hint">La force brute ignore la clé et teste k = 1 à 25.</p>
         </form>
 
         <p class="normalized" id="caesar-normalized" hidden></p>
         <p class="error" id="caesar-error" role="alert" hidden></p>
         <output class="result" id="caesar-result" for="caesar-message caesar-key"></output>
+        <table class="bruteforce" id="caesar-bruteforce" hidden>
+          <caption>
+            Force brute : 25 déchiffrements candidats
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">k</th>
+              <th scope="col">Texte clair candidat</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </section>
     </main>
   </body>

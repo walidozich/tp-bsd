@@ -1,7 +1,7 @@
 // DOM wiring only. Cipher logic lives in src/ciphers/.
 
 import { normalize } from "../text.js";
-import { caesarEncrypt, caesarDecrypt } from "../ciphers/caesar.js";
+import { caesarEncrypt, caesarDecrypt, caesarBruteForce } from "../ciphers/caesar.js";
 
 function show(el, text) {
   el.textContent = text;
@@ -15,12 +15,31 @@ function wireCaesar() {
   const normalized = document.getElementById("caesar-normalized");
   const error = document.getElementById("caesar-error");
   const result = document.getElementById("caesar-result");
+  const table = document.getElementById("caesar-bruteforce");
+  const tbody = table.querySelector("tbody");
+
+  function renderBruteForce(rows) {
+    tbody.replaceChildren(
+      ...rows.map(({ key: k, plaintext }) => {
+        const tr = document.createElement("tr");
+        const th = document.createElement("th");
+        th.scope = "row";
+        th.textContent = String(k);
+        const td = document.createElement("td");
+        td.textContent = plaintext;
+        tr.append(th, td);
+        return tr;
+      }),
+    );
+    table.hidden = false;
+  }
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     show(normalized, "");
     show(error, "");
     result.textContent = "";
+    table.hidden = true;
 
     const text = normalize(message.value);
     if (text === "") {
@@ -31,6 +50,12 @@ function wireCaesar() {
       show(normalized, `Message normalisé : ${text}`);
     }
 
+    const action = event.submitter?.dataset.action;
+    if (action === "bruteforce") {
+      renderBruteForce(caesarBruteForce(text));
+      return;
+    }
+
     const rawKey = key.value.trim();
     const k = Number(rawKey);
     if (rawKey === "" || !Number.isInteger(k)) {
@@ -38,7 +63,6 @@ function wireCaesar() {
       return;
     }
 
-    const action = event.submitter?.dataset.action;
     result.textContent = action === "decrypt" ? caesarDecrypt(text, k) : caesarEncrypt(text, k);
   });
 }

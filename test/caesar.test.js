@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { caesarEncrypt, caesarDecrypt } from "../src/ciphers/caesar.js";
+import { caesarEncrypt, caesarDecrypt, caesarBruteForce } from "../src/ciphers/caesar.js";
 
 test("R2 acceptance: k=3, BONJOUR encrypts to ERQMRXU", () => {
   assert.equal(caesarEncrypt("BONJOUR", 3), "ERQMRXU");
@@ -33,4 +33,29 @@ test("R2: non-integer key is rejected", () => {
   assert.throws(() => caesarEncrypt("ABC", 1.5), RangeError);
   assert.throws(() => caesarEncrypt("ABC", Number.NaN), RangeError);
   assert.throws(() => caesarDecrypt("ABC", "3"), RangeError);
+});
+
+test("R2 brute force: returns exactly the 25 keys 1..25 in order", () => {
+  const rows = caesarBruteForce("ERQMRXU");
+  assert.equal(rows.length, 25);
+  assert.deepEqual(
+    rows.map((r) => r.key),
+    Array.from({ length: 25 }, (_, i) => i + 1),
+  );
+});
+
+test("R2 brute force acceptance: ERQMRXU contains k=3 -> BONJOUR", () => {
+  const row = caesarBruteForce("ERQMRXU").find((r) => r.key === 3);
+  assert.equal(row.plaintext, "BONJOUR");
+});
+
+test("R2 brute force: each candidate is the decryption with its key", () => {
+  for (const { key, plaintext } of caesarBruteForce("ERQMRXU")) {
+    assert.equal(plaintext, caesarDecrypt("ERQMRXU", key));
+  }
+});
+
+test("R2 brute force: key 0 (identity) is not a candidate", () => {
+  const plaintexts = caesarBruteForce("ERQMRXU").map((r) => r.plaintext);
+  assert.ok(!plaintexts.includes("ERQMRXU"));
 });
