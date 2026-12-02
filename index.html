@@ -230,21 +230,24 @@
           <div class="actions">
             <button type="submit" data-action="break">Trouver la clé</button>
             <button type="submit" data-action="search" class="secondary">
-              Longueur inconnue : essayer L = 2 à 10
+              Longueur inconnue : trouver L (2 à 10)
             </button>
           </div>
         </form>
 
         <p class="error" id="breaker-error" role="alert" hidden></p>
+        <p class="best" id="breaker-best" role="status" hidden></p>
         <table class="bruteforce" id="breaker-search" hidden>
           <caption>
-            Longueur inconnue : la bonne longueur est la plus petite qui donne un texte lisible
+            Longueur inconnue : la plus petite longueur lisible (χ² &lt; 0,75, marquée ✓) est
+            choisie seule
           </caption>
           <thead>
             <tr>
               <th scope="col">L</th>
               <th scope="col">Clé trouvée</th>
               <th scope="col">Début du texte déchiffré</th>
+              <th scope="col">χ²</th>
               <th scope="col"><span class="visually-hidden">Action</span></th>
             </tr>
           </thead>

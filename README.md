@@ -12,7 +12,7 @@ par algorithme, aucune donnée envoyée sur le réseau.
 | Substitution     | chiffrer, déchiffrer, validation de la clé (26 lettres) | brique 1 |
 | Transposition    | chiffrer, déchiffrer avec un mot-clé                    | brique 1 |
 | Vigenère         | chiffrer, déchiffrer, ponctuation conservée             | brique 2 |
-| Casseur Vigenère | retrouver la clé (longueur connue), essayer L = 2 à 10  | brique 2 |
+| Casseur Vigenère | retrouver la clé ; longueur inconnue : L choisie seule  | brique 2 |
 
 ## Lancer l'outil
 
@@ -31,8 +31,8 @@ modules JavaScript chargés depuis `file://`. Il faut passer par `npm start`.
 Tests :
 
 ```sh
-npm test           # 64 tests de la logique (Node, sans navigateur)
-npm run test:e2e   # 22 tests de l'interface dans Chrome headless (nécessite google-chrome)
+npm test           # 68 tests de la logique (Node, sans navigateur)
+npm run test:e2e   # 24 tests de l'interface dans Chrome headless (nécessite google-chrome)
 npm run lint       # ESLint
 ```
 
@@ -125,11 +125,22 @@ espace, une virgule ou un chiffre, le caractère est recopié et `j` ne bouge pa
 
 ![Casseur, longueur connue](docs/screenshots/casseur-longueur-connue.png)
 
-**Longueur inconnue** (`searchKeyLengths`) : on applique le casseur pour `L = 2` à `10` et on
-affiche, pour chaque `L`, la clé trouvée et le début du texte déchiffré. La bonne longueur est la
-**plus petite** qui donne un texte lisible : ses multiples donnent aussi un texte lisible (la clé
-répétée, par exemple `CLE` puis `CLECLE`). Le bouton « Choisir » relance le casseur complet pour
-cette longueur.
+**Longueur inconnue** (`autoKeyLength`, bonus) : le programme choisit seul la longueur.
+
+1. Pour chaque `L = 2` à `10`, il applique le casseur, puis déchiffre le début du texte (1000
+   lettres au plus) avec la clé trouvée.
+2. Il mesure l'écart entre les fréquences des lettres obtenues et celles du français (χ², par
+   lettre, `french.js`). Un texte français donne environ 0,05 ; une mauvaise longueur donne plus
+   de 1.
+3. Une longueur est **lisible** si χ² < 0,75 (marquée ✓ dans le tableau).
+4. Il retient la **plus petite** longueur lisible : ses multiples sont lisibles aussi (la clé
+   répétée, par exemple `CLE` puis `CLECLE`). Il affiche aussitôt sa clé, le tableau des colonnes
+   et le texte déchiffré complet.
+5. Si aucune longueur n'est lisible (texte trop court, ou clé de plus de 10 lettres), il le dit
+   et n'en choisit aucune.
+
+Le tableau garde la clé, le début du texte et le χ² de chaque `L` ; le bouton « Choisir » relance
+le casseur pour une autre longueur.
 
 ![Casseur, longueur inconnue](docs/screenshots/casseur-longueur-inconnue.png)
 
@@ -166,6 +177,8 @@ flowchart LR
   UIB --> BRK
   UIB --> VIG
   CAE --> FR
+  BRK --> FR
+  BRK --> VIG
   FR --> TXT
   CAE & SUB & TRA & VIG & BRK --> TXT
   TESTS["test/*.test.js<br/>node --test"] --> Core

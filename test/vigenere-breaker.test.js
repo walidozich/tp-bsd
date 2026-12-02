@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { breakVigenere, searchKeyLengths } from "../src/ciphers/vigenere-breaker.js";
+import { breakVigenere, searchKeyLengths, autoKeyLength } from "../src/ciphers/vigenere-breaker.js";
 import { vigenereEncrypt, vigenereDecrypt } from "../src/ciphers/vigenere.js";
 import { normalizeKeepSymbols } from "../src/text.js";
 import { FRENCH_TEXT } from "./fixtures/french.js";
@@ -88,4 +88,37 @@ test("R8: lengths longer than the number of letters are skipped", () => {
 
 test("R8: a text without letters is rejected", () => {
   assert.throws(() => searchKeyLengths("123 !"), RangeError);
+});
+
+test("R10: picks the smallest readable length and its key on its own", () => {
+  for (const key of ["CLE", "BRUTE", "SECRET", "LIMONAD", "PARAPLUI", "JKOTHTLYK"]) {
+    const { best } = autoKeyLength(vigenereEncrypt(PLAIN, key));
+    assert.ok(best, `no pick for ${key}`);
+    assert.equal(best.length, key.length, `length for ${key}`);
+    assert.equal(best.key, key);
+  }
+});
+
+test("R10: multiples of the true length are readable too, the smallest is chosen", () => {
+  const { rows, best } = autoKeyLength(vigenereEncrypt(PLAIN, "CLE"));
+  assert.deepEqual(
+    rows.filter((r) => r.readable).map((r) => r.length),
+    [3, 6, 9],
+  );
+  assert.equal(best.length, 3);
+});
+
+test("R10: every row carries its chi2 and readable flag (chi2 < 0.75)", () => {
+  const { rows } = autoKeyLength(vigenereEncrypt(PLAIN, "BRUTE"));
+  for (const r of rows) {
+    assert.equal(typeof r.chi, "number");
+    assert.equal(r.readable, r.chi < 0.75);
+  }
+});
+
+test("R10: no pick when no length from 2 to 10 is readable", () => {
+  // True key length 12 is outside 2..10; its divisors (2, 3, 4, 6) still mix key letters.
+  assert.equal(autoKeyLength(vigenereEncrypt(PLAIN, "MARSEILLEXYZ")).best, null);
+  // Too short for the statistics: the breaker cannot recover the key.
+  assert.equal(autoKeyLength(vigenereEncrypt(PLAIN.slice(0, 40), "BRUTE")).best, null);
 });

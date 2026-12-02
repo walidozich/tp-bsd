@@ -6,6 +6,8 @@
 // 4. shift = (that letter - E) mod 26, key letter = letter of rank shift (A = 0).
 
 import { toIndex, fromIndex, mod } from "../text.js";
+import { vigenereDecrypt } from "./vigenere.js";
+import { chiSquared } from "./french.js";
 
 const E = toIndex("E");
 const A = 65;
@@ -70,4 +72,23 @@ export function searchKeyLengths(ciphertext) {
     rows.push({ length, key: analyse(letters, length).key });
   }
   return rows;
+}
+
+// R10: a length is readable when its decryption has chi2 < 0.75 (calibrated: the right length
+// scores <= 0.47 from about 640 letters, wrong lengths >= 1.06). Only a prefix is decrypted.
+const READABLE = 0.75;
+const SAMPLE = 1000;
+
+/**
+ * Unknown key length, picked automatically: for L = 2..10, decrypt with the key found and
+ * measure chi2. Returns { rows: [{ length, key, chi, readable }], best } where best is the
+ * smallest readable row (multiples of the true length read well too), or null if none is.
+ */
+export function autoKeyLength(ciphertext) {
+  const sample = lettersOf(ciphertext).slice(0, SAMPLE);
+  const rows = searchKeyLengths(ciphertext).map(({ length, key }) => {
+    const chi = chiSquared(vigenereDecrypt(sample, key));
+    return { length, key, chi, readable: chi < READABLE };
+  });
+  return { rows, best: rows.find((r) => r.readable) ?? null };
 }

@@ -1,5 +1,5 @@
 import { normalizeKeepSymbols } from "../text.js";
-import { breakVigenere, searchKeyLengths } from "../ciphers/vigenere-breaker.js";
+import { breakVigenere, autoKeyLength } from "../ciphers/vigenere-breaker.js";
 import { vigenereDecrypt } from "../ciphers/vigenere.js";
 import { show, runCipher } from "./common.js";
 
@@ -23,6 +23,7 @@ export function wireBreaker() {
   const search = document.getElementById("breaker-search");
   const searchBody = search.querySelector("tbody");
   const breakButton = form.querySelector('[data-action="break"]');
+  const bestOut = document.getElementById("breaker-best");
 
   function showBreak(text, found) {
     keyOut.textContent = found.key;
@@ -45,9 +46,9 @@ export function wireBreaker() {
     output.hidden = false;
   }
 
-  function showSearch(text, rows) {
+  function showSearch(text, { rows, best }) {
     searchBody.replaceChildren(
-      ...rows.map(({ length, key }) => {
+      ...rows.map(({ length, key, chi, readable }) => {
         const tr = document.createElement("tr");
         const th = cell("th", String(length));
         th.scope = "row";
@@ -69,28 +70,46 @@ export function wireBreaker() {
         keyCell.className = "key";
         const previewCell = cell("td", `${preview}…`);
         previewCell.className = "preview";
-        tr.append(th, keyCell, previewCell, action);
+        const chiCell = cell("td", `${chi.toFixed(2)}${readable ? " ✓" : ""}`);
+        chiCell.className = "score";
+        if (readable) tr.classList.add("readable");
+        if (length === best?.length) tr.classList.add("best-row");
+        tr.append(th, keyCell, previewCell, chiCell, action);
         return tr;
       }),
     );
     search.hidden = false;
+
+    // R10: the smallest readable length is chosen on its own and broken like R7.
+    if (best === null) {
+      show(
+        bestOut,
+        "Aucune longueur de 2 à 10 ne donne un texte lisible (texte trop court, ou clé plus longue que 10).",
+      );
+      return;
+    }
+    show(bestOut, `Longueur la plus probable : L = ${best.length}, clé ${best.key}`);
+    lengthInput.value = String(best.length);
+    showBreak(text, breakVigenere(text, best.length));
   }
 
   // Results belong to one ciphertext: clear them as soon as it changes.
   message.addEventListener("input", () => {
     output.hidden = true;
     search.hidden = true;
+    show(bestOut, "");
   });
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     show(error, "");
+    show(bestOut, "");
     output.hidden = true;
     const text = normalizeKeepSymbols(message.value);
 
     if (event.submitter?.dataset.action === "search") {
-      const rows = runCipher(error, () => searchKeyLengths(text));
-      if (rows !== null) showSearch(text, rows);
+      const found = runCipher(error, () => autoKeyLength(text));
+      if (found !== null) showSearch(text, found);
       else search.hidden = true;
       return;
     }

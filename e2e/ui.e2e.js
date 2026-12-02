@@ -338,6 +338,47 @@ test("R8 via UI: editing the ciphertext clears stale results", async () => {
     m.dispatchEvent(new Event("input"));
   })()`);
   assert.equal(await evaluate(`document.getElementById("breaker-search").hidden`), true);
+  assert.equal(await evaluate(`document.getElementById("breaker-best").hidden`), true);
+});
+
+test("R10 via UI: the smallest readable length is picked and broken on its own", async () => {
+  const plain = normalizeKeepSymbols(FRENCH_TEXT);
+  await run("breaker", vigenereEncrypt(plain, "CLE"), "", "search");
+  assert.equal(
+    await evaluate(`document.getElementById("breaker-best").textContent`),
+    "Longueur la plus probable : L = 3, clé CLE",
+  );
+  // 3 and its multiples 6 and 9 are readable; only 3 is the chosen row.
+  const marks = await evaluate(
+    `[...document.querySelectorAll("#breaker-search tbody tr")].map((r) => [r.cells[0].textContent, r.classList.contains("readable"), r.classList.contains("best-row")])`,
+  );
+  assert.deepEqual(
+    marks.filter((m) => m[1]).map((m) => m[0]),
+    ["3", "6", "9"],
+  );
+  assert.deepEqual(
+    marks.filter((m) => m[2]).map((m) => m[0]),
+    ["3"],
+  );
+  // No click needed: the key, column table and full decryption are already shown (as R7).
+  assert.equal(await evaluate(`document.getElementById("breaker-key").value`), "3");
+  assert.equal(await evaluate(`document.getElementById("breaker-result").textContent`), "CLE");
+  assert.equal(await evaluate(`document.getElementById("breaker-plaintext").textContent`), plain);
+});
+
+test("R10 via UI: no length is picked when none is readable", async () => {
+  const short = vigenereEncrypt(normalizeKeepSymbols(FRENCH_TEXT).slice(0, 40), "BRUTE");
+  await run("breaker", short, "", "search");
+  assert.match(
+    await evaluate(`document.getElementById("breaker-best").textContent`),
+    /^Aucune longueur de 2 à 10/,
+  );
+  assert.equal(await evaluate(`document.getElementById("breaker-output").hidden`), true);
+  assert.equal(await evaluate(`document.getElementById("breaker-search").hidden`), false);
+  assert.equal(
+    await evaluate(`document.querySelectorAll("#breaker-search tr.best-row").length`),
+    0,
+  );
 });
 
 test("R5: copy button is hidden until there is a result", async () => {
