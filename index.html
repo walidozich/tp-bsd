@@ -60,7 +60,10 @@
             <button type="submit" data-action="decrypt">Déchiffrer</button>
             <button type="submit" data-action="bruteforce" class="secondary">Force brute</button>
           </div>
-          <p class="hint">La force brute ignore la clé et teste k = 1 à 25.</p>
+          <p class="hint">
+            La force brute ignore la clé, teste k = 1 à 25 et choisit seule le texte le plus
+            français.
+          </p>
         </form>
 
         <p class="normalized" id="caesar-normalized" hidden></p>
@@ -69,14 +72,17 @@
           <output class="result" id="caesar-result" for="caesar-message caesar-key"></output>
           <button type="button" class="copy" data-copy="caesar-result">Copier</button>
         </div>
+        <p class="best" id="caesar-best" role="status" hidden></p>
         <table class="bruteforce" id="caesar-bruteforce" hidden>
           <caption>
-            Force brute : 25 déchiffrements candidats
+            Force brute : 25 déchiffrements candidats (score : plus il est petit, plus le texte
+            ressemble à du français)
           </caption>
           <thead>
             <tr>
               <th scope="col">k</th>
               <th scope="col">Texte clair candidat</th>
+              <th scope="col">Score</th>
             </tr>
           </thead>
           <tbody></tbody>

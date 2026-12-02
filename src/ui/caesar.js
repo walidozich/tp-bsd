@@ -1,4 +1,4 @@
-import { caesarEncrypt, caesarDecrypt, caesarBruteForce } from "../ciphers/caesar.js";
+import { caesarEncrypt, caesarDecrypt, caesarAutoKey } from "../ciphers/caesar.js";
 import { show, readMessage } from "./common.js";
 
 export function wireCaesar() {
@@ -10,20 +10,26 @@ export function wireCaesar() {
   const result = document.getElementById("caesar-result");
   const table = document.getElementById("caesar-bruteforce");
   const tbody = table.querySelector("tbody");
+  const best = document.getElementById("caesar-best");
 
-  function renderBruteForce(rows) {
+  function renderBruteForce({ rows, best: top }) {
     tbody.replaceChildren(
-      ...rows.map(({ key: k, plaintext }) => {
+      ...rows.map(({ key: k, plaintext, score }) => {
         const tr = document.createElement("tr");
+        if (k === top.key) tr.className = "best-row";
         const th = document.createElement("th");
         th.scope = "row";
         th.textContent = String(k);
         const td = document.createElement("td");
         td.textContent = plaintext;
-        tr.append(th, td);
+        const sc = document.createElement("td");
+        sc.className = "score";
+        sc.textContent = score.toFixed(2);
+        tr.append(th, td, sc);
         return tr;
       }),
     );
+    show(best, `Clé la plus probable : k = ${top.key} → ${top.plaintext}`);
     table.hidden = false;
   }
 
@@ -32,6 +38,7 @@ export function wireCaesar() {
     show(error, "");
     result.textContent = "";
     table.hidden = true;
+    show(best, "");
 
     const notes = [];
     const text = readMessage(message, error, notes);
@@ -40,7 +47,7 @@ export function wireCaesar() {
 
     const action = event.submitter?.dataset.action;
     if (action === "bruteforce") {
-      renderBruteForce(caesarBruteForce(text));
+      renderBruteForce(caesarAutoKey(text));
       return;
     }
 

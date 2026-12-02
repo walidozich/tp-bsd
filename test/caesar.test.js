@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { caesarEncrypt, caesarDecrypt, caesarBruteForce } from "../src/ciphers/caesar.js";
+import {
+  caesarEncrypt,
+  caesarDecrypt,
+  caesarBruteForce,
+  caesarAutoKey,
+} from "../src/ciphers/caesar.js";
 
 test("R2 acceptance: k=3, BONJOUR encrypts to ERQMRXU", () => {
   assert.equal(caesarEncrypt("BONJOUR", 3), "ERQMRXU");
@@ -58,4 +63,27 @@ test("R2 brute force: each candidate is the decryption with its key", () => {
 test("R2 brute force: key 0 (identity) is not a candidate", () => {
   const plaintexts = caesarBruteForce("ERQMRXU").map((r) => r.plaintext);
   assert.ok(!plaintexts.includes("ERQMRXU"));
+});
+
+test("R9 acceptance: brute force of ERQMRXU picks k = 3 (BONJOUR) on its own", () => {
+  const { best } = caesarAutoKey("ERQMRXU");
+  assert.equal(best.key, 3);
+  assert.equal(best.plaintext, "BONJOUR");
+});
+
+test("R9: every one of the 25 candidates gets a score; best has the lowest", () => {
+  const { rows, best } = caesarAutoKey("ERQMRXU");
+  assert.deepEqual(
+    rows.map((r) => r.key),
+    Array.from({ length: 25 }, (_, i) => i + 1),
+  );
+  assert.ok(rows.every((r) => typeof r.score === "number"));
+  assert.equal(best.score, Math.min(...rows.map((r) => r.score)));
+});
+
+test("R9: finds the key on a longer French sentence for every k", () => {
+  const plain = "LEMATINLAPETITEVILLESEREVEILLELENTEMENT";
+  for (let k = 1; k <= 25; k++) {
+    assert.equal(caesarAutoKey(caesarEncrypt(plain, k)).best.key, k, `k=${k}`);
+  }
 });

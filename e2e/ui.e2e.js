@@ -167,6 +167,25 @@ test("R2 via UI: brute force renders 25 rows including k=3 BONJOUR", async () =>
   assert.deepEqual(out.rows[2], ["3", "BONJOUR"]);
 });
 
+test("R9 via UI: brute force picks the key on its own and highlights it", async () => {
+  await run("caesar", "ERQMRXU", "", "bruteforce");
+  assert.equal(
+    await evaluate(`document.getElementById("caesar-best").textContent`),
+    "Clé la plus probable : k = 3 → BONJOUR",
+  );
+  const highlighted = await evaluate(
+    `[...document.querySelectorAll("#caesar-bruteforce tr.best-row")].map((r) => r.cells[0].textContent + ":" + r.cells[1].textContent)`,
+  );
+  assert.deepEqual(highlighted, ["3:BONJOUR"]);
+  assert.equal(
+    await evaluate(`document.querySelectorAll("#caesar-bruteforce td.score").length`),
+    25,
+  );
+  // Encrypting afterwards hides the suggestion.
+  await run("caesar", "BONJOUR", "3", "encrypt");
+  assert.equal(await evaluate(`document.getElementById("caesar-best").hidden`), true);
+});
+
 test("R3 via UI: substitution ATTAQUE <-> QZZQJXT and key errors", async () => {
   const K = "QWERTYUIOPASDFGHJKLZXCVBNM";
   assert.equal((await run("substitution", "ATTAQUE", K, "encrypt")).result, "QZZQJXT");

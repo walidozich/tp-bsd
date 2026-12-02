@@ -285,3 +285,30 @@ input[type="number"] {
   word-break: normal;
   overflow-wrap: anywhere;
 }
+
+.best {
+  margin: 16px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bruteforce tr.best-row {
+  background: var(--bg);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.bruteforce tr.best-row td,
+.bruteforce tr.best-row th {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.bruteforce td.score {
+  width: 5rem;
+  color: var(--muted);
+  text-align: right;
+  word-break: normal;
+}

@@ -31,8 +31,8 @@ modules JavaScript chargés depuis `file://`. Il faut passer par `npm start`.
 Tests :
 
 ```sh
-npm test           # 56 tests de la logique (Node, sans navigateur)
-npm run test:e2e   # 21 tests de l'interface dans Chrome headless (nécessite google-chrome)
+npm test           # 64 tests de la logique (Node, sans navigateur)
+npm run test:e2e   # 22 tests de l'interface dans Chrome headless (nécessite google-chrome)
 npm run lint       # ESLint
 ```
 
@@ -58,8 +58,19 @@ Chaque lettre est décalée de `k` : `C = (M + k) mod 26`, et `M = (C − k) mod
 Le modulo est « mathématique » (`((x % 26) + 26) % 26`) pour que les clés négatives ou supérieures à
 25 marchent aussi.
 
-**Force brute** : on déchiffre avec `k = 1` à `25` et on affiche les 25 candidats dans un tableau ;
-le texte lisible donne la clé.
+**Force brute** : on déchiffre avec `k = 1` à `25` et l'outil **choisit seul la bonne clé**. Chaque
+candidat reçoit un score de « français » (`src/ciphers/french.js`), le plus petit gagne et sa
+ligne est mise en évidence :
+
+- **χ²** : on compare les fréquences des lettres du candidat à celles du français (E ≈ 15 %, A, S,
+  I ≈ 7,5 %…). Plus l'écart est petit, plus le texte ressemble à du français.
+- **Mots courants** : la part des lettres couvertes par ~120 mots français très fréquents (`LE`,
+  `DE`, `EST`, `BON`, `JOUR`…), calculée par programmation dynamique.
+- **Score = χ² × (1 − couverture)**. Les deux ensemble sont plus fiables sur un texte court :
+  pour `ERQMRXU`, le χ² seul préfère `ANMINTQ`, mais `BON` + `JOUR` couvrent tout `BONJOUR`.
+
+Fiabilité mesurée (extraits au hasard, clés au hasard, 300 essais par longueur) : 92 % à 7 lettres,
+97 % à 10, 100 % dès 20 lettres. Le tableau complet reste affiché pour vérifier.
 
 ![César, force brute](docs/screenshots/cesar-force-brute.png)
 
@@ -141,6 +152,7 @@ flowchart LR
   end
   subgraph Core["src/ciphers + src/text.js (logique pure, sans DOM)"]
     TXT["text.js<br/>normalize, normalizeKeepSymbols, mod"]
+    FR["french.js<br/>score de français"]
     CAE["caesar.js"]
     SUB["substitution.js"]
     TRA["transposition.js"]
@@ -153,6 +165,8 @@ flowchart LR
   UIV --> VIG
   UIB --> BRK
   UIB --> VIG
+  CAE --> FR
+  FR --> TXT
   CAE & SUB & TRA & VIG & BRK --> TXT
   TESTS["test/*.test.js<br/>node --test"] --> Core
   E2E["e2e/*.e2e.js<br/>Chrome headless"] --> Browser

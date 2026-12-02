@@ -2,6 +2,7 @@
 // Input must already be normalized (A-Z only).
 
 import { mod } from "../text.js";
+import { frenchScore } from "./french.js";
 
 function assertKey(k) {
   if (!Number.isInteger(k)) {
@@ -39,4 +40,14 @@ export function caesarBruteForce(text) {
     rows.push({ key, plaintext: shift(text, -key) });
   }
   return rows;
+}
+
+/**
+ * Brute force that also finds the key on its own (R9): each candidate gets a French score,
+ * the lowest score is the most probable key. Returns { rows: [{ key, plaintext, score }], best }.
+ */
+export function caesarAutoKey(text) {
+  const rows = caesarBruteForce(text).map((row) => ({ ...row, score: frenchScore(row.plaintext) }));
+  const best = rows.reduce((a, b) => (b.score < a.score ? b : a));
+  return { rows, best };
 }
