@@ -9,6 +9,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import { FRENCH_TEXT } from "../test/fixtures/french.js";
 import { vigenereEncrypt } from "../src/ciphers/vigenere.js";
 import { normalizeKeepSymbols } from "../src/text.js";
@@ -211,6 +212,48 @@ test("R4 via UI: decrypting with trailing X warns about padding", async () => {
   const out = await run("transposition", "BXCXAD", "CAB", "decrypt");
   assert.equal(out.result, "ABCDXX");
   assert.match(out.padding, /remplissage/);
+});
+
+/** Types a text in the SHA-256 tab, clicks the button, waits for the fingerprint. */
+async function sha256Text(text) {
+  await evaluate(`(() => {
+    document.getElementById("tab-sha256").click();
+    document.getElementById("sha256-message").value = ${JSON.stringify(text)};
+    document.getElementById("sha256-result").textContent = "";
+    document.querySelector("#sha256-form button[type=submit]").click();
+  })()`);
+  return waitFor(
+    () => evaluate(`document.getElementById("sha256-result").textContent`),
+    "SHA-256 fingerprint",
+  );
+}
+
+test("R14 via UI: the subject's fingerprints for abc, the empty text and BSD", async () => {
+  assert.equal(
+    await sha256Text("abc"),
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+  );
+  assert.equal(
+    await sha256Text(""),
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  );
+  assert.equal(
+    await sha256Text("BSD"),
+    "49d9777da612e1f4e9269fa9f93ea324a66f9dcc7722ad812de124ef3f266d93",
+  );
+  assert.equal(
+    await evaluate(`document.getElementById("sha256-bytes").textContent`),
+    "3 octets en UTF-8, empreinte de 256 bits.",
+  );
+});
+
+test("R14 via UI: the text is hashed as typed, not normalized", async () => {
+  const text = "Clé à l'école";
+  assert.equal(await sha256Text(text), createHash("sha256").update(text, "utf8").digest("hex"));
+  assert.equal(
+    await evaluate(`document.getElementById("sha256-bytes").textContent`),
+    "16 octets en UTF-8, empreinte de 256 bits.",
+  );
 });
 
 test("R5: user input is rendered as text, never as HTML", async () => {

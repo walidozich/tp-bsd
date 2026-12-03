@@ -15,6 +15,7 @@ par algorithme, aucune donnée envoyée sur le réseau.
 | Casseur Vigenère | retrouver la clé ; longueur inconnue : L choisie seule   | brique 2 |
 | RSA              | fabriquer les clés, chiffrer, déchiffrer (nombres, mots) | brique 3 |
 | Casse RSA        | retrouver p, q, d depuis la clé publique (n, e)          | brique 3 |
+| SHA-256          | empreinte d'un texte                                     | brique 3 |
 
 ## Lancer l'outil
 
@@ -33,8 +34,8 @@ modules JavaScript chargés depuis `file://`. Il faut passer par `npm start`.
 Tests :
 
 ```sh
-npm test           # 88 tests de la logique (Node, sans navigateur)
-npm run test:e2e   # 31 tests de l'interface dans Chrome headless (nécessite google-chrome)
+npm test           # 91 tests de la logique (Node, sans navigateur)
+npm run test:e2e   # 33 tests de l'interface dans Chrome headless (nécessite google-chrome)
 npm run lint       # ESLint
 ```
 
@@ -204,6 +205,26 @@ plusieurs centaines de chiffres, ce serait impossible.
 
 ![Casse RSA sur la clé publique (3233, 17)](docs/screenshots/casse-rsa.png)
 
+### SHA-256 (`src/ciphers/sha256.js`)
+
+SHA-256 est une **fonction de hachage**, pas un chiffrement : elle transforme n'importe quelle
+donnée en une **empreinte** de 256 bits (64 chiffres hexadécimaux), et on ne peut pas revenir en
+arrière. Le sujet demande ici la bibliothèque standard du langage : l'outil appelle
+`crypto.subtle.digest("SHA-256", …)` (Web Crypto, intégrée au navigateur et à Node), sans paquet
+npm.
+
+**Empreinte d'un texte** (`sha256Hex`) : le texte est pris **tel quel**, sans normalisation,
+converti en octets UTF-8 (`é` = 2 octets), puis haché. L'empreinte est affichée en hexadécimal
+minuscule. Changer une seule lettre (`BSD` → `BSd`) change toute l'empreinte.
+
+| Texte        | SHA-256                                                            |
+| ------------ | ------------------------------------------------------------------ |
+| `abc`        | `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad` |
+| (texte vide) | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `BSD`        | `49d9777da612e1f4e9269fa9f93ea324a66f9dcc7722ad812de124ef3f266d93` |
+
+![SHA-256 du texte BSD](docs/screenshots/sha256.png)
+
 ## Architecture
 
 ```mermaid
@@ -217,6 +238,7 @@ flowchart LR
     MAIN --> UIB["breaker.js"]
     MAIN --> UIR["rsa.js"]
     MAIN --> UIRB["rsa-break.js"]
+    MAIN --> UISH["sha256.js"]
     MAIN --> CPY["copy.js<br/>bouton Copier"]
     UIC & UIS & UIT & UIV & UIB & UIR & UIRB --> COM["common.js<br/>affichage, erreurs"]
   end
@@ -229,7 +251,9 @@ flowchart LR
     VIG["vigenere.js"]
     BRK["vigenere-breaker.js"]
     RSA["rsa.js<br/>RSA jouet"]
+    SHA["sha256.js<br/>empreintes"]
   end
+  SHA --> WC["Web Crypto<br/>crypto.subtle.digest"]
   UIC --> CAE
   UIS --> SUB
   UIT --> TRA
@@ -238,6 +262,7 @@ flowchart LR
   UIB --> VIG
   UIR --> RSA
   UIRB --> RSA
+  UISH --> SHA
   CAE --> FR
   BRK --> FR
   BRK --> VIG

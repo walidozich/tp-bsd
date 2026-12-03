@@ -48,6 +48,9 @@
       <button role="tab" id="tab-rsabreak" aria-controls="panel-rsabreak" aria-selected="false">
         Casse RSA
       </button>
+      <button role="tab" id="tab-sha256" aria-controls="panel-sha256" aria-selected="false">
+        SHA-256
+      </button>
     </nav>
 
     <main>
@@ -420,6 +423,27 @@
           </div>
           <p class="best" id="rsabreak-word" role="status" hidden></p>
         </div>
+      </section>
+
+      <section id="panel-sha256" role="tabpanel" aria-labelledby="tab-sha256" class="panel" hidden>
+        <form id="sha256-form" novalidate>
+          <h2 class="section-title">1. Empreinte d'un texte</h2>
+          <label for="sha256-message">Texte</label>
+          <textarea id="sha256-message" rows="4" spellcheck="false"></textarea>
+          <p class="hint">
+            Le texte est pris tel quel, en UTF-8 : majuscules, accents et espaces comptent. Changer
+            un seul caractère change toute l'empreinte.
+          </p>
+          <div class="actions">
+            <button type="submit">Calculer l'empreinte SHA-256</button>
+          </div>
+        </form>
+
+        <div class="result-box">
+          <output class="result" id="sha256-result" for="sha256-message"></output>
+          <button type="button" class="copy" data-copy="sha256-result">Copier</button>
+        </div>
+        <p class="hint" id="sha256-bytes" hidden></p>
       </section>
     </main>
   </body>
