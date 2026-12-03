@@ -5,7 +5,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -254,6 +254,72 @@ test("R14 via UI: the text is hashed as typed, not normalized", async () => {
     await evaluate(`document.getElementById("sha256-bytes").textContent`),
     "16 octets en UTF-8, empreinte de 256 bits.",
   );
+});
+
+/** Picks a real file in one of the SHA-256 file inputs, as the file dialog would. */
+async function pickFile(slot, path) {
+  const { root } = await send("DOM.getDocument");
+  const { nodeId } = await send("DOM.querySelector", {
+    nodeId: root.nodeId,
+    selector: `#sha256-file${slot}`,
+  });
+  await send("DOM.setFileInputFiles", { nodeId, files: [path] });
+}
+
+/** What the file comparison shows once every picked file has its fingerprint. */
+async function fileComparison() {
+  await waitFor(
+    () =>
+      evaluate(`[1, 2].every((i) => !document.getElementById("sha256-file" + i + "-hash")
+        .textContent.includes("calcul"))`),
+    "file fingerprints",
+  );
+  return evaluate(`(() => {
+    const $ = (id) => document.getElementById("sha256-" + id);
+    const slot = (i) => $("file" + i + "-info").hidden
+      ? null
+      : ["name", "size", "hash"].map((k) => $("file" + i + "-" + k).textContent);
+    return {
+      files: [slot(1), slot(2)],
+      verdict: $("verdict").hidden ? null : $("verdict").textContent,
+      error: $("files-error").hidden ? null : $("files-error").textContent,
+    };
+  })()`);
+}
+
+test("R15 via UI: two files are fingerprinted, then compared", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "cryptobox-files-"));
+  try {
+    const content = "Rapport de TP\nSHA-256 : même contenu, même empreinte.\n";
+    const hash = createHash("sha256").update(content).digest("hex");
+    const size = `${Buffer.byteLength(content)} octets`;
+    writeFileSync(join(dir, "original.txt"), content);
+    writeFileSync(join(dir, "copie.txt"), content);
+    writeFileSync(join(dir, "modifie.txt"), content.replace("TP", "Tp"));
+    await evaluate(`document.getElementById("tab-sha256").click()`);
+    assert.equal(
+      await evaluate(`document.getElementById("sha256-file2-info").checkVisibility()`),
+      false,
+    );
+
+    await pickFile(1, join(dir, "original.txt"));
+    let shown = await fileComparison();
+    assert.deepEqual(shown.files[0], ["original.txt", size, hash]);
+    assert.equal(shown.verdict, null); // one file only: nothing to compare yet
+
+    await pickFile(2, join(dir, "copie.txt"));
+    shown = await fileComparison();
+    assert.deepEqual(shown.files[1], ["copie.txt", size, hash]);
+    assert.equal(shown.verdict, "Fichiers identiques");
+
+    await pickFile(2, join(dir, "modifie.txt"));
+    shown = await fileComparison();
+    assert.notEqual(shown.files[1][2], hash);
+    assert.equal(shown.verdict, "Fichiers modifiés");
+    assert.equal(shown.error, null);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("R5: user input is rendered as text, never as HTML", async () => {

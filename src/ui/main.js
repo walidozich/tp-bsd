@@ -8,7 +8,7 @@ import { wireVigenere } from "./vigenere.js";
 import { wireBreaker } from "./breaker.js";
 import { wireRsa } from "./rsa.js";
 import { wireRsaBreak } from "./rsa-break.js";
-import { wireSha256Text } from "./sha256.js";
+import { wireSha256Text, wireSha256Files } from "./sha256.js";
 import { wireCopyButtons } from "./copy.js";
 
 wireTabs();
@@ -20,4 +20,5 @@ wireBreaker();
 wireRsa();
 wireRsaBreak();
 wireSha256Text();
+wireSha256Files();
 wireCopyButtons();

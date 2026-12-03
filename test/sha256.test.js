@@ -31,3 +31,19 @@ test("R14: the text is hashed exactly as typed (UTF-8, case, accents, spaces kep
 test("R14: lowercase hex, 64 characters", async () => {
   assert.match(await sha256Hex("CryptoBox"), /^[0-9a-f]{64}$/);
 });
+
+test("R15: a file's bytes are hashed as they are (Uint8Array or ArrayBuffer)", async () => {
+  const bytes = new Uint8Array(256 * 1024).map((_, i) => (i * 31) % 256);
+  const expected = reference(bytes);
+  assert.equal(await sha256Hex(bytes), expected);
+  assert.equal(await sha256Hex(bytes.buffer), expected);
+  assert.equal(await sha256Hex(new Uint8Array(0)), reference(""));
+});
+
+test("R15: one changed byte gives a different fingerprint", async () => {
+  const a = new TextEncoder().encode("rapport final v1");
+  const b = a.slice();
+  b[b.length - 1] ^= 1;
+  assert.notEqual(await sha256Hex(a), await sha256Hex(b));
+  assert.equal(await sha256Hex(a), await sha256Hex(a.slice()));
+});

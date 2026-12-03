@@ -444,6 +444,40 @@
           <button type="button" class="copy" data-copy="sha256-result">Copier</button>
         </div>
         <p class="hint" id="sha256-bytes" hidden></p>
+
+        <div class="next-section">
+          <h2 class="section-title">2. Comparer deux fichiers</h2>
+          <p class="hint">
+            Les fichiers sont lus dans le navigateur, jamais envoyés. Même empreinte = même contenu,
+            octet pour octet.
+          </p>
+          <div class="file-slot">
+            <label for="sha256-file1">Fichier 1</label>
+            <input id="sha256-file1" type="file" />
+            <dl class="keys" id="sha256-file1-info" hidden>
+              <dt>Nom</dt>
+              <dd id="sha256-file1-name"></dd>
+              <dt>Taille</dt>
+              <dd id="sha256-file1-size"></dd>
+              <dt>SHA-256</dt>
+              <dd id="sha256-file1-hash"></dd>
+            </dl>
+          </div>
+          <div class="file-slot">
+            <label for="sha256-file2">Fichier 2</label>
+            <input id="sha256-file2" type="file" />
+            <dl class="keys" id="sha256-file2-info" hidden>
+              <dt>Nom</dt>
+              <dd id="sha256-file2-name"></dd>
+              <dt>Taille</dt>
+              <dd id="sha256-file2-size"></dd>
+              <dt>SHA-256</dt>
+              <dd id="sha256-file2-hash"></dd>
+            </dl>
+          </div>
+          <p class="error" id="sha256-files-error" role="alert" hidden></p>
+          <p class="verdict" id="sha256-verdict" role="status" hidden></p>
+        </div>
       </section>
     </main>
   </body>

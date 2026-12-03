@@ -15,7 +15,7 @@ par algorithme, aucune donnée envoyée sur le réseau.
 | Casseur Vigenère | retrouver la clé ; longueur inconnue : L choisie seule   | brique 2 |
 | RSA              | fabriquer les clés, chiffrer, déchiffrer (nombres, mots) | brique 3 |
 | Casse RSA        | retrouver p, q, d depuis la clé publique (n, e)          | brique 3 |
-| SHA-256          | empreinte d'un texte                                     | brique 3 |
+| SHA-256          | empreinte d'un texte, comparaison de deux fichiers       | brique 3 |
 
 ## Lancer l'outil
 
@@ -34,8 +34,8 @@ modules JavaScript chargés depuis `file://`. Il faut passer par `npm start`.
 Tests :
 
 ```sh
-npm test           # 91 tests de la logique (Node, sans navigateur)
-npm run test:e2e   # 33 tests de l'interface dans Chrome headless (nécessite google-chrome)
+npm test           # 93 tests de la logique (Node, sans navigateur)
+npm run test:e2e   # 34 tests de l'interface dans Chrome headless (nécessite google-chrome)
 npm run lint       # ESLint
 ```
 
@@ -223,7 +223,13 @@ minuscule. Changer une seule lettre (`BSD` → `BSd`) change toute l'empreinte.
 | (texte vide) | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `BSD`        | `49d9777da612e1f4e9269fa9f93ea324a66f9dcc7722ad812de124ef3f266d93` |
 
-![SHA-256 du texte BSD](docs/screenshots/sha256.png)
+**Comparer deux fichiers** : chaque fichier choisi est lu **dans le navigateur** (jamais envoyé
+sur le réseau) avec `file.arrayBuffer()`, puis ses octets sont hachés tels quels. L'outil affiche
+le nom, la taille et l'empreinte de chacun. Dès que les deux sont prêtes : même empreinte →
+« Fichiers identiques », sinon « Fichiers modifiés ». Un seul octet changé suffit à tout changer
+(ci-dessous, `15/20` devenu `18/20`). Mesuré dans Chrome : 85 ms pour un fichier de 50 Mo.
+
+![SHA-256 d'un texte, puis comparaison de deux fichiers](docs/screenshots/sha256.png)
 
 ## Architecture
 

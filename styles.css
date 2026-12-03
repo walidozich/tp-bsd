@@ -348,3 +348,30 @@ input[type="number"] {
   padding-top: 20px;
   border-top: 1px solid var(--border);
 }
+
+.file-slot {
+  margin-top: 16px;
+}
+
+/* .keys sets display: grid, which would otherwise override the hidden attribute. */
+.file-slot .keys[hidden] {
+  display: none;
+}
+
+.file-slot input[type="file"] {
+  display: block;
+  margin-top: 4px;
+}
+
+.verdict {
+  margin: 20px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  font-weight: 700;
+}
+
+.verdict.different {
+  color: var(--error);
+  border-left-color: var(--error);
+}
