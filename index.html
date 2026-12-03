@@ -44,6 +44,7 @@
       <button role="tab" id="tab-breaker" aria-controls="panel-breaker" aria-selected="false">
         Casseur Vigenère
       </button>
+      <button role="tab" id="tab-rsa" aria-controls="panel-rsa" aria-selected="false">RSA</button>
     </nav>
 
     <main>
@@ -281,6 +282,50 @@
             <output class="result result-text" id="breaker-plaintext"></output>
             <button type="button" class="copy" data-copy="breaker-plaintext">Copier</button>
           </div>
+        </div>
+      </section>
+
+      <section id="panel-rsa" role="tabpanel" aria-labelledby="tab-rsa" class="panel" hidden>
+        <form id="rsa-keys-form" novalidate>
+          <h2 class="section-title">1. Fabriquer les clés</h2>
+          <div class="fields">
+            <div>
+              <label for="rsa-p">p</label>
+              <input id="rsa-p" type="number" step="1" value="5" />
+            </div>
+            <div>
+              <label for="rsa-q">q</label>
+              <input id="rsa-q" type="number" step="1" value="11" />
+            </div>
+            <div>
+              <label for="rsa-e">e</label>
+              <input id="rsa-e" type="number" step="1" value="3" />
+            </div>
+          </div>
+          <p class="hint">
+            p et q premiers et différents. n = p × q doit dépasser 25 (une lettre = un nombre de 0 à
+            25).
+          </p>
+          <div class="actions">
+            <button type="submit">Calculer n, φ et d</button>
+          </div>
+        </form>
+
+        <p class="error" id="rsa-keys-error" role="alert" hidden></p>
+        <div id="rsa-keys" hidden>
+          <dl class="keys">
+            <dt>n = p × q</dt>
+            <dd id="rsa-n"></dd>
+            <dt>φ = (p − 1) × (q − 1)</dt>
+            <dd id="rsa-phi"></dd>
+            <dt>d</dt>
+            <dd id="rsa-d"></dd>
+            <dt>Clé publique (n, e)</dt>
+            <dd id="rsa-public"></dd>
+            <dt>Clé privée (n, d)</dt>
+            <dd id="rsa-private"></dd>
+          </dl>
+          <p class="hint" id="rsa-steps"></p>
         </div>
       </section>
     </main>

@@ -313,3 +313,32 @@ input[type="number"] {
   white-space: nowrap;
   word-break: normal;
 }
+
+.section-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 16px 0 0;
+}
+
+.keys dt {
+  color: var(--muted);
+}
+
+.keys dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

@@ -13,6 +13,7 @@ par algorithme, aucune donnée envoyée sur le réseau.
 | Transposition    | chiffrer, déchiffrer avec un mot-clé                    | brique 1 |
 | Vigenère         | chiffrer, déchiffrer, ponctuation conservée             | brique 2 |
 | Casseur Vigenère | retrouver la clé ; longueur inconnue : L choisie seule  | brique 2 |
+| RSA              | fabriquer les clés (n, φ, d) à partir de p, q, e        | brique 3 |
 
 ## Lancer l'outil
 
@@ -31,8 +32,8 @@ modules JavaScript chargés depuis `file://`. Il faut passer par `npm start`.
 Tests :
 
 ```sh
-npm test           # 68 tests de la logique (Node, sans navigateur)
-npm run test:e2e   # 24 tests de l'interface dans Chrome headless (nécessite google-chrome)
+npm test           # 76 tests de la logique (Node, sans navigateur)
+npm run test:e2e   # 26 tests de l'interface dans Chrome headless (nécessite google-chrome)
 npm run lint       # ESLint
 ```
 
@@ -147,6 +148,31 @@ le casseur pour une autre longueur.
 Limite : la méthode est statistique. Sur un texte trop court, ou dont chaque colonne contient peu
 de lettres, le `E` peut ne pas être majoritaire et une lettre de clé peut être fausse.
 
+### RSA jouet (`src/ciphers/rsa.js`)
+
+Codé à la main : pas de bibliothèque RSA, pas d'opérateur de puissance ni de fonction de
+puissance modulaire toute faite.
+
+**Fabriquer les clés** (`makeKeys(p, q, e)`) :
+
+1. `p` et `q` doivent être premiers (aucun diviseur de 2 à √p) et différents, sinon
+   `φ = (p − 1) × (q − 1)` serait faux.
+2. `n = p × q`, qui doit dépasser 25 (une lettre `A = 0` … `Z = 25` par nombre).
+3. `φ = (p − 1) × (q − 1)`.
+4. Vérifier `e` : aucun nombre de 2 à `e` ne doit diviser à la fois `e` et `φ`. Sinon l'outil
+   nomme le diviseur commun (`5 divise à la fois e et φ = 40`).
+5. Trouver `d` : essayer `d = 1, 2, 3…` jusqu'à ce que `(e × d) mod φ = 1`.
+
+| p   | q   | e   | n    | φ    | d    |
+| --- | --- | --- | ---- | ---- | ---- |
+| 5   | 11  | 3   | 55   | 40   | 27   |
+| 61  | 53  | 17  | 3233 | 3120 | 2753 |
+
+Les calculs utilisent les nombres de JavaScript, exacts jusqu'à 2^53 : comme `r × m < n × n`,
+`n` est limité à 94 906 265, largement assez pour un RSA jouet.
+
+![RSA, fabrication des clés](docs/screenshots/rsa-cles.png)
+
 ## Architecture
 
 ```mermaid
@@ -158,8 +184,9 @@ flowchart LR
     MAIN --> UIT["transposition.js"]
     MAIN --> UIV["vigenere.js"]
     MAIN --> UIB["breaker.js"]
+    MAIN --> UIR["rsa.js"]
     MAIN --> CPY["copy.js<br/>bouton Copier"]
-    UIC & UIS & UIT & UIV & UIB --> COM["common.js<br/>affichage, erreurs"]
+    UIC & UIS & UIT & UIV & UIB & UIR --> COM["common.js<br/>affichage, erreurs"]
   end
   subgraph Core["src/ciphers + src/text.js (logique pure, sans DOM)"]
     TXT["text.js<br/>normalize, normalizeKeepSymbols, mod"]
@@ -169,6 +196,7 @@ flowchart LR
     TRA["transposition.js"]
     VIG["vigenere.js"]
     BRK["vigenere-breaker.js"]
+    RSA["rsa.js<br/>RSA jouet"]
   end
   UIC --> CAE
   UIS --> SUB
@@ -176,6 +204,7 @@ flowchart LR
   UIV --> VIG
   UIB --> BRK
   UIB --> VIG
+  UIR --> RSA
   CAE --> FR
   BRK --> FR
   BRK --> VIG

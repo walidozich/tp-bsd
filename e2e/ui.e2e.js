@@ -381,6 +381,46 @@ test("R10 via UI: no length is picked when none is readable", async () => {
   );
 });
 
+/** Fills the RSA key form (p, q, e) and returns n, phi, d or the error shown. */
+function rsaKeys(p, q, e) {
+  return evaluate(`(() => {
+    const $ = (id) => document.getElementById("rsa-" + id);
+    document.getElementById("tab-rsa").click();
+    $("p").value = ${JSON.stringify(p)};
+    $("q").value = ${JSON.stringify(q)};
+    $("e").value = ${JSON.stringify(e)};
+    document.querySelector("#rsa-keys-form button[type=submit]").click();
+    return {
+      n: $("keys").hidden ? null : $("n").textContent,
+      phi: $("keys").hidden ? null : $("phi").textContent,
+      d: $("keys").hidden ? null : $("d").textContent,
+      error: $("keys-error").hidden ? null : $("keys-error").textContent,
+    };
+  })()`);
+}
+
+test("R11 via UI: RSA keys from the subject's examples", async () => {
+  assert.deepEqual(await rsaKeys("5", "11", "3"), { n: "55", phi: "40", d: "27", error: null });
+  assert.deepEqual(await rsaKeys("61", "53", "17"), {
+    n: "3233",
+    phi: "3120",
+    d: "2753",
+    error: null,
+  });
+  assert.equal(
+    await evaluate(`document.getElementById("rsa-private").textContent`),
+    "(3233, 2753)",
+  );
+});
+
+test("R11 via UI: invalid p or e shows a French error and hides old keys", async () => {
+  const bad = await rsaKeys("6", "11", "3");
+  assert.equal(bad.n, null);
+  assert.match(bad.error, /p = 6 n'est pas premier/);
+  assert.match((await rsaKeys("5", "11", "4")).error, /2 divise à la fois/);
+  assert.match((await rsaKeys("5", "", "3")).error, /entier/);
+});
+
 test("R5: copy button is hidden until there is a result", async () => {
   const visible = () =>
     evaluate(`document.querySelector('[data-copy="caesar-result"]').checkVisibility()`);

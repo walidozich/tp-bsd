@@ -6,6 +6,7 @@ import { wireSubstitution } from "./substitution.js";
 import { wireTransposition } from "./transposition.js";
 import { wireVigenere } from "./vigenere.js";
 import { wireBreaker } from "./breaker.js";
+import { wireRsa } from "./rsa.js";
 import { wireCopyButtons } from "./copy.js";
 
 wireTabs();
@@ -14,4 +15,5 @@ wireSubstitution();
 wireTransposition();
 wireVigenere();
 wireBreaker();
+wireRsa();
 wireCopyButtons();
