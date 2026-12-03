@@ -1,12 +1,26 @@
 // Toy RSA, coded by hand as the subject asks (no RSA library, no ready-made modular power).
+// Words: A = 0 ... Z = 25, each letter encrypted on its own (one number per letter).
 // Numbers are plain JS numbers: r x m < n x n must stay below 2^53 to be exact, so n is
 // capped at 94 906 265 (floor of sqrt(2^53)).
+
+import { normalize, toIndex, fromIndex } from "../text.js";
 
 export const MAX_N = 94906265;
 
 function assertInteger(value, name) {
   if (!Number.isInteger(value)) {
     throw new RangeError(`${name} doit être un nombre entier.`);
+  }
+}
+
+/** n > 25 so every letter fits, n <= MAX_N so r x m stays exact. */
+function assertModulus(n) {
+  assertInteger(n, "n");
+  if (n <= 25) {
+    throw new RangeError(`n = ${n} : il faut n > 25 pour chiffrer une lettre (A = 0 … Z = 25).`);
+  }
+  if (n > MAX_N) {
+    throw new RangeError(`n = ${n} est trop grand pour ce RSA jouet (maximum ${MAX_N}).`);
   }
 }
 
@@ -43,13 +57,59 @@ export function makeKeys(p, q, e) {
   if (!isPrime(q)) throw new RangeError(`q = ${q} n'est pas premier.`);
   if (p === q) throw new RangeError("p et q doivent être différents.");
   const n = p * q;
-  if (n <= 25) {
-    throw new RangeError(`n = ${n} : il faut n > 25 pour chiffrer une lettre (A = 0 … Z = 25).`);
-  }
-  if (n > MAX_N) {
-    throw new RangeError(`n = ${n} est trop grand pour ce RSA jouet (maximum ${MAX_N}).`);
-  }
+  assertModulus(n);
   const phi = (p - 1) * (q - 1);
   checkE(e, phi);
   return { n, phi, d: findD(e, phi) };
+}
+
+/** Subject's puissance_mod: r = 1, then repeat e times r = (r x m) mod n. */
+export function powerMod(m, e, n) {
+  let r = 1;
+  for (let i = 0; i < e; i++) r = (r * m) % n;
+  return r;
+}
+
+/**
+ * R12: encrypt (exponent e) or decrypt (exponent d) each number with key (n, exponent).
+ * Every number must satisfy 0 <= x < n.
+ */
+export function rsaApply(numbers, exponent, n) {
+  assertModulus(n);
+  if (!Number.isInteger(exponent) || exponent < 1) {
+    throw new RangeError("L'exposant (e ou d) doit être un entier supérieur ou égal à 1.");
+  }
+  for (const x of numbers) {
+    if (x >= n) throw new RangeError(`Le nombre ${x} doit être inférieur à n = ${n}.`);
+  }
+  return numbers.map((x) => powerMod(x, exponent, n));
+}
+
+/**
+ * Reads a message: either numbers separated by spaces or commas, or a word (normalized,
+ * A = 0 ... Z = 25). Returns { numbers, word } where word is null for numeric input.
+ */
+export function parseMessage(text) {
+  const tokens = text.split(/[\s,;]+/).filter((t) => t !== "");
+  if (tokens.length === 0) throw new RangeError("Le message est vide.");
+  const hasDigit = /\d/.test(text);
+  const word = normalize(text);
+  if (hasDigit && word !== "") {
+    throw new RangeError("Entrez soit des nombres, soit un mot, pas les deux.");
+  }
+  if (!hasDigit) {
+    if (word === "") throw new RangeError("Le message ne contient ni nombre ni lettre A à Z.");
+    return { numbers: [...word].map(toIndex), word };
+  }
+  const numbers = tokens.map((t) => {
+    if (!/^\d+$/.test(t)) throw new RangeError(`« ${t} » n'est pas un nombre entier positif.`);
+    return Number(t);
+  });
+  return { numbers, word: null };
+}
+
+/** Numbers back to letters (A = 0 ... Z = 25), or null if one of them is above 25. */
+export function numbersToWord(numbers) {
+  if (numbers.some((x) => x > 25)) return null;
+  return numbers.map(fromIndex).join("");
 }

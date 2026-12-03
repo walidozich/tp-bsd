@@ -327,6 +327,43 @@
           </dl>
           <p class="hint" id="rsa-steps"></p>
         </div>
+
+        <form id="rsa-form" class="next-section" novalidate>
+          <h2 class="section-title">2. Chiffrer ou déchiffrer</h2>
+          <p class="hint">
+            Remplis par l'étape 1, ou tapés à la main : n et e pour chiffrer, n et d pour déchiffrer
+            (une clé privée donnée suffit, sans p ni q).
+          </p>
+          <div class="fields">
+            <div>
+              <label for="rsa-key-n">n</label>
+              <input id="rsa-key-n" type="number" step="1" value="55" />
+            </div>
+            <div>
+              <label for="rsa-key-e">e</label>
+              <input id="rsa-key-e" type="number" step="1" value="3" />
+            </div>
+            <div>
+              <label for="rsa-key-d">d</label>
+              <input id="rsa-key-d" type="number" step="1" value="27" />
+            </div>
+          </div>
+          <label for="rsa-message">Message : des nombres (séparés par des espaces) ou un mot</label>
+          <textarea id="rsa-message" rows="3" spellcheck="false"></textarea>
+          <p class="hint">Un mot : A = 0 … Z = 25, chaque lettre est chiffrée seule.</p>
+          <div class="actions">
+            <button type="submit" data-action="encrypt">Chiffrer (n, e)</button>
+            <button type="submit" data-action="decrypt">Déchiffrer (n, d)</button>
+          </div>
+        </form>
+
+        <p class="normalized" id="rsa-normalized" hidden></p>
+        <p class="error" id="rsa-error" role="alert" hidden></p>
+        <div class="result-box">
+          <output class="result" id="rsa-result" for="rsa-message"></output>
+          <button type="button" class="copy" data-copy="rsa-result">Copier</button>
+        </div>
+        <p class="best" id="rsa-word" role="status" hidden></p>
       </section>
     </main>
   </body>

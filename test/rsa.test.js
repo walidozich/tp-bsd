@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeKeys } from "../src/ciphers/rsa.js";
+import { makeKeys, powerMod, rsaApply, parseMessage, numbersToWord } from "../src/ciphers/rsa.js";
 
 test("R11 acceptance: p 5, q 11, e 3 gives n 55, phi 40, d 27", () => {
   const k = makeKeys(5, 11, 3);
@@ -58,4 +58,65 @@ test("R11: p, q, e must be integers and e at least 2", () => {
   assert.throws(() => makeKeys(5.5, 11, 3), RangeError);
   assert.throws(() => makeKeys(5, 11, NaN), RangeError);
   assert.throws(() => makeKeys(5, 11, 1), { name: "RangeError", message: /e doit être/ });
+});
+
+test("R12: powerMod is the subject's loop: r = 1, then e times r = (r x m) mod n", () => {
+  assert.equal(powerMod(9, 3, 55), 14);
+  assert.equal(powerMod(14, 27, 55), 9);
+  assert.equal(powerMod(7, 0, 55), 1);
+  assert.equal(powerMod(0, 5, 55), 0);
+});
+
+test("R12 acceptance: n 55, e 3 encrypts 9 to 14; d 27 decrypts 14 to 9", () => {
+  assert.deepEqual(rsaApply([9], 3, 55), [14]);
+  assert.deepEqual(rsaApply([14], 27, 55), [9]);
+});
+
+test("R12 acceptance: BSD encrypts to 1 2 27 with n 55, e 3", () => {
+  const { numbers } = parseMessage("BSD");
+  assert.deepEqual(numbers, [1, 18, 3]);
+  assert.deepEqual(rsaApply(numbers, 3, 55), [1, 2, 27]);
+});
+
+test("R12 acceptance: n 3233, e 17 encrypts 65 to 2790; d 2753 decrypts it back", () => {
+  assert.deepEqual(rsaApply([65], 17, 3233), [2790]);
+  assert.deepEqual(rsaApply([2790], 2753, 3233), [65]);
+});
+
+test("R12: a word round-trips through encrypt then decrypt", () => {
+  const { n, d } = makeKeys(61, 53, 17);
+  const { numbers } = parseMessage("Été à l'usthb");
+  assert.equal(numbersToWord(rsaApply(rsaApply(numbers, 17, n), d, n)), "ETEALUSTHB");
+});
+
+test("R12: messages are numbers (spaces or commas) or a word, not both", () => {
+  assert.deepEqual(parseMessage(" 120, 4501  37\n9 "), {
+    numbers: [120, 4501, 37, 9],
+    word: null,
+  });
+  assert.deepEqual(parseMessage("bsd"), { numbers: [1, 18, 3], word: "BSD" });
+  assert.throws(() => parseMessage("BSD 12"), {
+    name: "RangeError",
+    message: /soit des nombres, soit un mot/,
+  });
+  assert.throws(() => parseMessage("  "), { name: "RangeError", message: /vide/ });
+  assert.throws(() => parseMessage("12 -3"), { name: "RangeError", message: /-3/ });
+  assert.throws(() => parseMessage("1.5"), { name: "RangeError", message: /1\.5/ });
+});
+
+test("R12: numbers back to letters only when all are 25 or less", () => {
+  assert.equal(numbersToWord([1, 18, 3]), "BSD");
+  assert.equal(numbersToWord([0, 25]), "AZ");
+  assert.equal(numbersToWord([1, 27]), null);
+});
+
+test("R12: numbers must be below n; n and the exponent are checked", () => {
+  assert.throws(() => rsaApply([55], 3, 55), {
+    name: "RangeError",
+    message: /55.*inférieur à n = 55/,
+  });
+  assert.throws(() => rsaApply([1], 3, 20), { name: "RangeError", message: /n > 25/ });
+  assert.throws(() => rsaApply([1], 3, 95000000), { name: "RangeError", message: /trop grand/ });
+  assert.throws(() => rsaApply([1], 0, 55), { name: "RangeError", message: /exposant/ });
+  assert.throws(() => rsaApply([1], NaN, 55), { name: "RangeError", message: /exposant/ });
 });

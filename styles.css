@@ -342,3 +342,9 @@ input[type="number"] {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+.next-section {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}

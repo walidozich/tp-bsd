@@ -421,6 +421,65 @@ test("R11 via UI: invalid p or e shows a French error and hides old keys", async
   assert.match((await rsaKeys("5", "", "3")).error, /entier/);
 });
 
+/** Fills RSA step 2 (n, e, d, message), clicks encrypt or decrypt, returns what is shown. */
+function rsaRun(n, e, d, message, action) {
+  return evaluate(`(() => {
+    const $ = (id) => document.getElementById("rsa-" + id);
+    document.getElementById("tab-rsa").click();
+    $("key-n").value = ${JSON.stringify(n)};
+    $("key-e").value = ${JSON.stringify(e)};
+    $("key-d").value = ${JSON.stringify(d)};
+    $("message").value = ${JSON.stringify(message)};
+    document.querySelector('#rsa-form [data-action="${action}"]').click();
+    const visible = (id) => ($(id).hidden ? null : $(id).textContent);
+    return {
+      result: $("result").textContent || null,
+      word: visible("word"),
+      normalized: visible("normalized"),
+      error: visible("error"),
+    };
+  })()`);
+}
+
+test("R12 via UI: the subject's RSA examples", async () => {
+  assert.equal((await rsaRun("55", "3", "27", "9", "encrypt")).result, "14");
+  const back = await rsaRun("55", "3", "27", "14", "decrypt");
+  assert.equal(back.result, "9");
+  assert.equal(back.word, "En lettres (A = 0 … Z = 25) : J");
+  const bsd = await rsaRun("55", "3", "27", "BSD", "encrypt");
+  assert.equal(bsd.result, "1 2 27");
+  assert.equal(bsd.normalized, "Mot BSD → nombres 1 18 3");
+  assert.equal((await rsaRun("3233", "17", "2753", "65", "encrypt")).result, "2790");
+});
+
+test("R12 via UI: step 1 fills the key of step 2, which decrypts back to the word", async () => {
+  await rsaKeys("61", "53", "17");
+  assert.deepEqual(
+    await evaluate(`["n", "e", "d"].map((k) => document.getElementById("rsa-key-" + k).value)`),
+    ["3233", "17", "2753"],
+  );
+  const c = (
+    await evaluate(`(() => {
+      document.getElementById("rsa-message").value = "Usthb";
+      document.querySelector('#rsa-form [data-action="encrypt"]').click();
+      return document.getElementById("rsa-result").textContent;
+    })()`)
+  ).trim();
+  const back = await rsaRun("3233", "17", "2753", c, "decrypt");
+  assert.equal(back.word, "En lettres (A = 0 … Z = 25) : USTHB");
+});
+
+test("R12 via UI: numbers above 25 after decrypting, and bad input, are reported", async () => {
+  const wrong = await rsaRun("55", "3", "3", "14", "decrypt"); // wrong d
+  assert.equal(wrong.result, "49");
+  assert.match(wrong.word, /49 dépasse 25/);
+  assert.match((await rsaRun("55", "3", "27", "60", "encrypt")).error, /inférieur à n = 55/);
+  assert.match((await rsaRun("55", "3", "27", "BSD 4", "encrypt")).error, /pas les deux/);
+  const empty = await rsaRun("55", "3", "27", "", "encrypt");
+  assert.equal(empty.result, null);
+  assert.match(empty.error, /vide/);
+});
+
 test("R5: copy button is hidden until there is a result", async () => {
   const visible = () =>
     evaluate(`document.querySelector('[data-copy="caesar-result"]').checkVisibility()`);

@@ -6,14 +6,14 @@ par algorithme, aucune donnée envoyée sur le réseau.
 
 **Essayer en ligne : https://walidozich.github.io/tp-bsd/** (GitHub Pages, rien à installer).
 
-| Onglet           | Fonctions                                               | Séance   |
-| ---------------- | ------------------------------------------------------- | -------- |
-| César            | chiffrer, déchiffrer, force brute sur les 25 clés       | brique 1 |
-| Substitution     | chiffrer, déchiffrer, validation de la clé (26 lettres) | brique 1 |
-| Transposition    | chiffrer, déchiffrer avec un mot-clé                    | brique 1 |
-| Vigenère         | chiffrer, déchiffrer, ponctuation conservée             | brique 2 |
-| Casseur Vigenère | retrouver la clé ; longueur inconnue : L choisie seule  | brique 2 |
-| RSA              | fabriquer les clés (n, φ, d) à partir de p, q, e        | brique 3 |
+| Onglet           | Fonctions                                                | Séance   |
+| ---------------- | -------------------------------------------------------- | -------- |
+| César            | chiffrer, déchiffrer, force brute sur les 25 clés        | brique 1 |
+| Substitution     | chiffrer, déchiffrer, validation de la clé (26 lettres)  | brique 1 |
+| Transposition    | chiffrer, déchiffrer avec un mot-clé                     | brique 1 |
+| Vigenère         | chiffrer, déchiffrer, ponctuation conservée              | brique 2 |
+| Casseur Vigenère | retrouver la clé ; longueur inconnue : L choisie seule   | brique 2 |
+| RSA              | fabriquer les clés, chiffrer, déchiffrer (nombres, mots) | brique 3 |
 
 ## Lancer l'outil
 
@@ -32,8 +32,8 @@ modules JavaScript chargés depuis `file://`. Il faut passer par `npm start`.
 Tests :
 
 ```sh
-npm test           # 76 tests de la logique (Node, sans navigateur)
-npm run test:e2e   # 26 tests de l'interface dans Chrome headless (nécessite google-chrome)
+npm test           # 84 tests de la logique (Node, sans navigateur)
+npm run test:e2e   # 29 tests de l'interface dans Chrome headless (nécessite google-chrome)
 npm run lint       # ESLint
 ```
 
@@ -168,10 +168,27 @@ puissance modulaire toute faite.
 | 5   | 11  | 3   | 55   | 40   | 27   |
 | 61  | 53  | 17  | 3233 | 3120 | 2753 |
 
+**Chiffrer et déchiffrer** (`powerMod`, `rsaApply`) :
+
+- `puissance_mod(m, e, n)` : `r = 1`, puis répéter `e` fois `r = (r × m) mod n`.
+- Chiffrer : `c = puissance_mod(m, e, n)`. Déchiffrer : `m = puissance_mod(c, d, n)`.
+- La clé vient de l'étape 1 ou se tape à la main : une clé privée `(n, d)` donnée suffit pour
+  déchiffrer, sans `p` ni `q`.
+- Le message est une suite de nombres (séparés par des espaces ou des virgules, chacun entre 0 et
+  `n − 1`) ou un mot : chaque lettre devient un nombre (`A = 0` … `Z = 25`) chiffré seul. Après
+  déchiffrement, les nombres sont remis en lettres s'ils sont tous ≤ 25 ; sinon l'outil signale
+  ceux qui dépassent (signe d'une mauvaise clé).
+
+| Clé              | Clair | Chiffré  |
+| ---------------- | ----- | -------- |
+| n = 55, e = 3    | `9`   | `14`     |
+| n = 55, e = 3    | `BSD` | `1 2 27` |
+| n = 3233, e = 17 | `65`  | `2790`   |
+
 Les calculs utilisent les nombres de JavaScript, exacts jusqu'à 2^53 : comme `r × m < n × n`,
 `n` est limité à 94 906 265, largement assez pour un RSA jouet.
 
-![RSA, fabrication des clés](docs/screenshots/rsa-cles.png)
+![RSA, clés puis chiffrement de BSD](docs/screenshots/rsa-chiffrer.png)
 
 ## Architecture
 
