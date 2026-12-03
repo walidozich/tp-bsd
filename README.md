@@ -1,8 +1,10 @@
 # CryptoBox
 
-Outil de chiffrement et de cryptanalyse classique (TP USTHB), codé entièrement à la main en
-JavaScript, **sans aucune bibliothèque de cryptographie**. C'est une page web statique : un onglet
-par algorithme, aucune donnée envoyée sur le réseau.
+Outil de chiffrement et de cryptanalyse (TP USTHB) en JavaScript : chiffrements classiques, RSA
+jouet et empreintes SHA-256. Tous les chiffrements, RSA compris, sont **codés à la main, sans
+bibliothèque de cryptographie**. Seule exception, demandée par le sujet : SHA-256 utilise la
+bibliothèque standard du navigateur (Web Crypto). C'est une page web statique : un onglet par
+algorithme, aucune donnée envoyée sur le réseau.
 
 **Essayer en ligne : https://walidozich.github.io/tp-bsd/** (GitHub Pages, rien à installer).
 
