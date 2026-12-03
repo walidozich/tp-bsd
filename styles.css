@@ -375,3 +375,21 @@ input[type="number"] {
   color: var(--error);
   border-left-color: var(--error);
 }
+
+.search-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.search-progress[hidden] {
+  display: none;
+}
+
+.search-progress progress {
+  flex: 1;
+  accent-color: var(--accent);
+}

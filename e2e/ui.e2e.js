@@ -5,6 +5,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -27,8 +28,8 @@ let nextId = 0;
 const pending = new Map();
 const consoleErrors = [];
 
-async function waitFor(fn, what) {
-  for (let i = 0; i < 50; i++) {
+async function waitFor(fn, what, tries = 50) {
+  for (let i = 0; i < tries; i++) {
     const value = await fn().catch(() => undefined);
     if (value) return value;
     await sleep(200);
@@ -133,10 +134,15 @@ before(async () => {
   await waitFor(() => evaluate(`document.readyState === "complete"`), "page load");
 });
 
-after(() => {
+after(async () => {
   ws?.close();
-  chrome?.kill();
   server?.kill();
+  // Chrome keeps writing its profile while it shuts down: wait for it before deleting.
+  if (chrome && chrome.exitCode === null) {
+    const exited = once(chrome, "exit");
+    chrome.kill();
+    await exited;
+  }
   if (profileDir) rmSync(profileDir, { recursive: true, force: true });
 });
 
@@ -320,6 +326,73 @@ test("R15 via UI: two files are fingerprinted, then compared", async () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+/** Starts the R16 search in the page; returns at once (the search runs in a worker). */
+function startPasswordSearch(fingerprint) {
+  return evaluate(`(() => {
+    document.getElementById("tab-sha256").click();
+    document.getElementById("password-hash").value = ${JSON.stringify(fingerprint)};
+    document.querySelector("#password-form button[type=submit]").click();
+  })()`);
+}
+
+/** Waits (up to 15 s) for the R16 search to end, then returns what is shown. */
+async function passwordOutcome() {
+  await waitFor(
+    () => evaluate(`document.getElementById("password-running").hidden`),
+    "password search",
+    75,
+  );
+  return evaluate(`(() => {
+    const $ = (id) => document.getElementById("password-" + id);
+    return {
+      word: $("result").textContent || null,
+      status: $("status").hidden ? null : $("status").textContent,
+      error: $("error").hidden ? null : $("error").textContent,
+    };
+  })()`);
+}
+
+test("R16 via UI: the fingerprint of a 4-letter word gives the word back", async () => {
+  await startPasswordSearch(createHash("sha256").update("USTH").digest("hex"));
+  const out = await passwordOutcome();
+  assert.equal(out.word, "USTH");
+  assert.match(out.status, /^Mot de passe trouvé en [\d,]+ s\.$/);
+  assert.equal(
+    await evaluate(`document.getElementById("password-running").checkVisibility()`),
+    false,
+  );
+  assert.equal(out.error, null);
+});
+
+test("R16 via UI: the page stays usable while the search runs, with progress", async () => {
+  await startPasswordSearch(createHash("sha256").update("ZZZZ").digest("hex"));
+  const tried = await waitFor(
+    () => evaluate(`document.getElementById("password-progress").value`),
+    "progress",
+  );
+  assert.ok(tried > 0 && tried < 456976, `progress ${tried}`);
+  // Another tab works meanwhile, and answers at once.
+  const caesar = await run("caesar", "BONJOUR", "3", "encrypt");
+  assert.equal(caesar.result, "ERQMRXU");
+  assert.equal(await evaluate(`document.getElementById("password-running").hidden`), false);
+  assert.equal((await passwordOutcome()).word, "ZZZZ");
+});
+
+test("R16 via UI: no match, and a malformed fingerprint, are reported in French", async () => {
+  const t0 = Date.now();
+  await startPasswordSearch(createHash("sha256").update("abcd").digest("hex"));
+  const none = await passwordOutcome();
+  const elapsed = Date.now() - t0;
+  assert.equal(none.word, null);
+  assert.match(none.status, /^Aucun mot de 4 lettres de AAAA à ZZZZ/);
+  assert.ok(elapsed < 10000, `full search took ${elapsed} ms (spec: under 10 s)`);
+
+  await startPasswordSearch("1234");
+  const bad = await passwordOutcome();
+  assert.equal(bad.word, null);
+  assert.match(bad.error, /64 caractères hexadécimaux.*reçu 4 caractères/);
 });
 
 test("R5: user input is rendered as text, never as HTML", async () => {

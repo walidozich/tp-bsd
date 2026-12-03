@@ -478,6 +478,30 @@
           <p class="error" id="sha256-files-error" role="alert" hidden></p>
           <p class="verdict" id="sha256-verdict" role="status" hidden></p>
         </div>
+
+        <form id="password-form" class="next-section" novalidate>
+          <h2 class="section-title">3. Retrouver un mot de passe de 4 lettres</h2>
+          <label for="password-hash">Empreinte SHA-256 (64 caractères hexadécimaux)</label>
+          <input id="password-hash" type="text" autocomplete="off" spellcheck="false" />
+          <p class="hint">
+            Force brute : AAAA, AAAB … ZZZZ, soit 456 976 mots, chacun haché puis comparé. Le calcul
+            tourne en arrière-plan : la page reste utilisable.
+          </p>
+          <div class="actions">
+            <button type="submit">Chercher le mot de passe</button>
+          </div>
+        </form>
+
+        <p class="error" id="password-error" role="alert" hidden></p>
+        <div class="search-progress" id="password-running" hidden>
+          <progress id="password-progress" max="456976" value="0"></progress>
+          <span id="password-count"></span>
+        </div>
+        <div class="result-box">
+          <output class="result" id="password-result" for="password-hash"></output>
+          <button type="button" class="copy" data-copy="password-result">Copier</button>
+        </div>
+        <p class="best" id="password-status" role="status" hidden></p>
       </section>
     </main>
   </body>

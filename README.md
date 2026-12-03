@@ -6,16 +6,16 @@ par algorithme, aucune donnée envoyée sur le réseau.
 
 **Essayer en ligne : https://walidozich.github.io/tp-bsd/** (GitHub Pages, rien à installer).
 
-| Onglet           | Fonctions                                                | Séance   |
-| ---------------- | -------------------------------------------------------- | -------- |
-| César            | chiffrer, déchiffrer, force brute sur les 25 clés        | brique 1 |
-| Substitution     | chiffrer, déchiffrer, validation de la clé (26 lettres)  | brique 1 |
-| Transposition    | chiffrer, déchiffrer avec un mot-clé                     | brique 1 |
-| Vigenère         | chiffrer, déchiffrer, ponctuation conservée              | brique 2 |
-| Casseur Vigenère | retrouver la clé ; longueur inconnue : L choisie seule   | brique 2 |
-| RSA              | fabriquer les clés, chiffrer, déchiffrer (nombres, mots) | brique 3 |
-| Casse RSA        | retrouver p, q, d depuis la clé publique (n, e)          | brique 3 |
-| SHA-256          | empreinte d'un texte, comparaison de deux fichiers       | brique 3 |
+| Onglet           | Fonctions                                                                            | Séance   |
+| ---------------- | ------------------------------------------------------------------------------------ | -------- |
+| César            | chiffrer, déchiffrer, force brute sur les 25 clés                                    | brique 1 |
+| Substitution     | chiffrer, déchiffrer, validation de la clé (26 lettres)                              | brique 1 |
+| Transposition    | chiffrer, déchiffrer avec un mot-clé                                                 | brique 1 |
+| Vigenère         | chiffrer, déchiffrer, ponctuation conservée                                          | brique 2 |
+| Casseur Vigenère | retrouver la clé ; longueur inconnue : L choisie seule                               | brique 2 |
+| RSA              | fabriquer les clés, chiffrer, déchiffrer (nombres, mots)                             | brique 3 |
+| Casse RSA        | retrouver p, q, d depuis la clé publique (n, e)                                      | brique 3 |
+| SHA-256          | empreinte d'un texte, comparer deux fichiers, retrouver un mot de passe de 4 lettres | brique 3 |
 
 ## Lancer l'outil
 
@@ -34,8 +34,8 @@ modules JavaScript chargés depuis `file://`. Il faut passer par `npm start`.
 Tests :
 
 ```sh
-npm test           # 93 tests de la logique (Node, sans navigateur)
-npm run test:e2e   # 34 tests de l'interface dans Chrome headless (nécessite google-chrome)
+npm test           # 98 tests de la logique (Node, sans navigateur)
+npm run test:e2e   # 37 tests de l'interface dans Chrome headless (nécessite google-chrome)
 npm run lint       # ESLint
 ```
 
@@ -231,6 +231,24 @@ le nom, la taille et l'empreinte de chacun. Dès que les deux sont prêtes : mê
 
 ![SHA-256 d'un texte, puis comparaison de deux fichiers](docs/screenshots/sha256.png)
 
+**Retrouver un mot de passe de 4 lettres** (`findPassword`, bonus) : une empreinte ne se
+« déchiffre » pas, mais si le mot de passe est court on peut **tous les essayer**.
+
+1. Lire l'empreinte : 64 caractères hexadécimaux (majuscules et espaces autour acceptés), sinon
+   erreur.
+2. Essayer `AAAA`, `AAAB` … `ZZZZ` : 26⁴ = 456 976 mots. Chaque mot est haché, et ses 32 octets
+   sont comparés à ceux de l'empreinte cherchée.
+3. Afficher le mot trouvé, ou dire qu'aucun mot de 4 majuscules ne correspond.
+
+Les 676 mots qui partagent les deux mêmes premières lettres sont hachés ensemble
+(`Promise.all`) : 1,8 s pour tout essayer dans Node, contre 5,3 s mot par mot. Dans le navigateur,
+la recherche tourne dans un **Web Worker** (`src/ui/password-worker.js`) : la page reste utilisable
+et une barre de progression avance. Mesuré dans Chrome : environ 2 s pour les 456 976 mots. Le mot
+de passe le plus court est donc le plus faible : 4 lettres majuscules se cassent en quelques
+secondes.
+
+![Mot de passe USTH retrouvé depuis son empreinte](docs/screenshots/sha256-mot-de-passe.png)
+
 ## Architecture
 
 ```mermaid
@@ -245,8 +263,10 @@ flowchart LR
     MAIN --> UIR["rsa.js"]
     MAIN --> UIRB["rsa-break.js"]
     MAIN --> UISH["sha256.js"]
+    MAIN --> UIPW["password.js<br/>barre de progression"]
+    UIPW -.->|postMessage| WK["password-worker.js<br/>Web Worker"]
     MAIN --> CPY["copy.js<br/>bouton Copier"]
-    UIC & UIS & UIT & UIV & UIB & UIR & UIRB --> COM["common.js<br/>affichage, erreurs"]
+    UIC & UIS & UIT & UIV & UIB & UIR & UIRB & UISH & UIPW --> COM["common.js<br/>affichage, erreurs"]
   end
   subgraph Core["src/ciphers + src/text.js (logique pure, sans DOM)"]
     TXT["text.js<br/>normalize, normalizeKeepSymbols, mod"]
@@ -269,6 +289,7 @@ flowchart LR
   UIR --> RSA
   UIRB --> RSA
   UISH --> SHA
+  WK --> SHA
   CAE --> FR
   BRK --> FR
   BRK --> VIG

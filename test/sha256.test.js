@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { sha256Hex } from "../src/ciphers/sha256.js";
+import { sha256Hex, findPassword } from "../src/ciphers/sha256.js";
 
 // Independent reference: Node's own hash module (not Web Crypto, which sha256.js uses).
 const reference = (data) => createHash("sha256").update(data).digest("hex");
@@ -46,4 +46,34 @@ test("R15: one changed byte gives a different fingerprint", async () => {
   b[b.length - 1] ^= 1;
   assert.notEqual(await sha256Hex(a), await sha256Hex(b));
   assert.equal(await sha256Hex(a), await sha256Hex(a.slice()));
+});
+
+test("R16 acceptance: the fingerprint of a known 4-letter word returns that word", async () => {
+  for (const word of ["AAAA", "BSDX"]) {
+    assert.equal(await findPassword(reference(word)), word);
+  }
+});
+
+test("R16: uppercase hex and surrounding spaces are accepted", async () => {
+  assert.equal(await findPassword(`  ${reference("CODE").toUpperCase()}\n`), "CODE");
+});
+
+test("R16: null when no 4-letter uppercase word matches", async () => {
+  assert.equal(await findPassword(reference("abcd")), null); // lowercase is out of the space
+});
+
+test("R16: ZZZZ, the last word, is found after progress reaches all 456 976 words", async () => {
+  const seen = [];
+  const word = await findPassword(reference("ZZZZ"), (tried, total) => seen.push([tried, total]));
+  assert.equal(word, "ZZZZ");
+  assert.ok(seen.length >= 26, `only ${seen.length} progress reports`);
+  assert.ok(seen.every(([, total]) => total === 456976));
+  assert.ok(seen.every(([tried], i) => i === 0 || tried > seen[i - 1][0]));
+  assert.deepEqual(seen.at(-1), [456976, 456976]);
+});
+
+test("R16: a fingerprint that is not 64 hex characters is refused in French", async () => {
+  for (const bad of ["", "abc", reference("AAAA").slice(1), reference("AAAA").replace("a", "g")]) {
+    await assert.rejects(findPassword(bad), { name: "RangeError", message: /64 caractères/ });
+  }
 });
