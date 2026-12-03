@@ -480,6 +480,40 @@ test("R12 via UI: numbers above 25 after decrypting, and bad input, are reported
   assert.match(empty.error, /vide/);
 });
 
+/** Fills the Casse RSA tab (n, e, numbers), clicks it, returns what is shown. */
+function rsaBreak(n, e, message) {
+  return evaluate(`(() => {
+    const $ = (id) => document.getElementById("rsabreak-" + id);
+    document.getElementById("tab-rsabreak").click();
+    $("n").value = ${JSON.stringify(n)};
+    $("e").value = ${JSON.stringify(e)};
+    $("message").value = ${JSON.stringify(message)};
+    $("form").querySelector("button[type=submit]").click();
+    if ($("output").hidden) return { error: $("error").hidden ? null : $("error").textContent };
+    return {
+      key: ["p", "q", "phi", "d"].map((k) => $(k).textContent),
+      result: $("result").textContent,
+      word: $("word").textContent,
+      error: $("error").hidden ? null : $("error").textContent,
+    };
+  })()`);
+}
+
+test("R13 via UI: the public key 3233, 17 is broken, then the message decrypted", async () => {
+  // USTHB encrypted with (3233, 17), computed with the RSA tab in R12.
+  const c = (await rsaRun("3233", "17", "", "USTHB", "encrypt")).result;
+  const out = await rsaBreak("3233", "17", c);
+  assert.deepEqual(out.key, ["53", "61", "3120", "2753"]);
+  assert.equal(out.word, "En lettres (A = 0 … Z = 25) : USTHB");
+  assert.equal(out.error, null);
+});
+
+test("R13 via UI: a prime n, a word instead of numbers, and a bad e are reported", async () => {
+  assert.match((await rsaBreak("53", "3", "1 2")).error, /n = 53 est premier/);
+  assert.match((await rsaBreak("3233", "17", "BSD")).error, /suite de nombres/);
+  assert.match((await rsaBreak("55", "5", "1")).error, /5 divise à la fois/);
+});
+
 test("R5: copy button is hidden until there is a result", async () => {
   const visible = () =>
     evaluate(`document.querySelector('[data-copy="caesar-result"]').checkVisibility()`);

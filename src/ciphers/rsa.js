@@ -113,3 +113,19 @@ export function numbersToWord(numbers) {
   if (numbers.some((x) => x > 25)) return null;
   return numbers.map(fromIndex).join("");
 }
+
+/**
+ * R13: break a public key (n, e). Try divisors 2, 3, 4... up to sqrt(n): the first one is p,
+ * q = n / p. Then phi and d as when building keys (makeKeys checks q is prime and e is valid).
+ */
+export function breakRsa(n, e) {
+  assertModulus(n);
+  for (let p = 2; p * p <= n; p++) {
+    if (n % p === 0) {
+      const q = n / p;
+      const { phi, d } = makeKeys(p, q, e);
+      return { p, q, phi, d };
+    }
+  }
+  throw new RangeError(`n = ${n} est premier : aucun diviseur, impossible de trouver p et q.`);
+}

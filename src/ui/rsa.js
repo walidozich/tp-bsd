@@ -2,7 +2,7 @@ import { makeKeys, rsaApply, parseMessage, numbersToWord } from "../ciphers/rsa.
 import { show, runCipher } from "./common.js";
 
 /** Empty input is NaN so the cipher reports it, like any non-integer. */
-function readNumber(input) {
+export function readNumber(input) {
   const raw = input.value.trim();
   return raw === "" ? NaN : Number(raw);
 }
@@ -69,12 +69,14 @@ function wireCipher(field) {
     }
     result.textContent = done.numbers.join(" ");
     if (!decrypt) return;
-    const letters = numbersToWord(done.numbers);
-    show(
-      word,
-      letters === null
-        ? `Pas de mot : ${done.numbers.filter((x) => x > 25).join(", ")} dépasse 25 (mauvaise clé ?).`
-        : `En lettres (A = 0 … Z = 25) : ${letters}`,
-    );
+    show(word, describeWord(done.numbers));
   });
+}
+
+/** Decrypted numbers as letters, or which numbers prevent it. */
+export function describeWord(numbers) {
+  const letters = numbersToWord(numbers);
+  return letters === null
+    ? `Pas de mot : ${numbers.filter((x) => x > 25).join(", ")} dépasse 25 (mauvaise clé ?).`
+    : `En lettres (A = 0 … Z = 25) : ${letters}`;
 }

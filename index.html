@@ -45,6 +45,9 @@
         Casseur Vigenère
       </button>
       <button role="tab" id="tab-rsa" aria-controls="panel-rsa" aria-selected="false">RSA</button>
+      <button role="tab" id="tab-rsabreak" aria-controls="panel-rsabreak" aria-selected="false">
+        Casse RSA
+      </button>
     </nav>
 
     <main>
@@ -364,6 +367,59 @@
           <button type="button" class="copy" data-copy="rsa-result">Copier</button>
         </div>
         <p class="best" id="rsa-word" role="status" hidden></p>
+      </section>
+
+      <section
+        id="panel-rsabreak"
+        role="tabpanel"
+        aria-labelledby="tab-rsabreak"
+        class="panel"
+        hidden
+      >
+        <form id="rsabreak-form" novalidate>
+          <p class="hint">
+            Seule la clé publique (n, e) est connue : on cherche p en essayant les diviseurs de n
+            (2, 3, 4…), puis q = n / p, φ, d, et on déchiffre.
+          </p>
+          <div class="fields">
+            <div>
+              <label for="rsabreak-n">n</label>
+              <input id="rsabreak-n" type="number" step="1" value="3233" />
+            </div>
+            <div>
+              <label for="rsabreak-e">e</label>
+              <input id="rsabreak-e" type="number" step="1" value="17" />
+            </div>
+          </div>
+          <label for="rsabreak-message"
+            >Message chiffré (des nombres séparés par des espaces)</label
+          >
+          <textarea id="rsabreak-message" rows="3" spellcheck="false"></textarea>
+          <div class="actions">
+            <button type="submit">Casser la clé et déchiffrer</button>
+          </div>
+        </form>
+
+        <p class="error" id="rsabreak-error" role="alert" hidden></p>
+        <div id="rsabreak-output" hidden>
+          <dl class="keys">
+            <dt>p (premier diviseur de n)</dt>
+            <dd id="rsabreak-p"></dd>
+            <dt>q = n / p</dt>
+            <dd id="rsabreak-q"></dd>
+            <dt>φ = (p − 1) × (q − 1)</dt>
+            <dd id="rsabreak-phi"></dd>
+            <dt>d</dt>
+            <dd id="rsabreak-d"></dd>
+          </dl>
+          <p class="hint" id="rsabreak-steps"></p>
+          <h2 class="output-title">Message déchiffré avec (n, d)</h2>
+          <div class="result-box">
+            <output class="result" id="rsabreak-result" for="rsabreak-message"></output>
+            <button type="button" class="copy" data-copy="rsabreak-result">Copier</button>
+          </div>
+          <p class="best" id="rsabreak-word" role="status" hidden></p>
+        </div>
       </section>
     </main>
   </body>

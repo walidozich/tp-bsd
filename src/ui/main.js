@@ -7,6 +7,7 @@ import { wireTransposition } from "./transposition.js";
 import { wireVigenere } from "./vigenere.js";
 import { wireBreaker } from "./breaker.js";
 import { wireRsa } from "./rsa.js";
+import { wireRsaBreak } from "./rsa-break.js";
 import { wireCopyButtons } from "./copy.js";
 
 wireTabs();
@@ -16,4 +17,5 @@ wireTransposition();
 wireVigenere();
 wireBreaker();
 wireRsa();
+wireRsaBreak();
 wireCopyButtons();

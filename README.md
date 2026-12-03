@@ -14,6 +14,7 @@ par algorithme, aucune donnée envoyée sur le réseau.
 | Vigenère         | chiffrer, déchiffrer, ponctuation conservée              | brique 2 |
 | Casseur Vigenère | retrouver la clé ; longueur inconnue : L choisie seule   | brique 2 |
 | RSA              | fabriquer les clés, chiffrer, déchiffrer (nombres, mots) | brique 3 |
+| Casse RSA        | retrouver p, q, d depuis la clé publique (n, e)          | brique 3 |
 
 ## Lancer l'outil
 
@@ -32,8 +33,8 @@ modules JavaScript chargés depuis `file://`. Il faut passer par `npm start`.
 Tests :
 
 ```sh
-npm test           # 84 tests de la logique (Node, sans navigateur)
-npm run test:e2e   # 29 tests de l'interface dans Chrome headless (nécessite google-chrome)
+npm test           # 88 tests de la logique (Node, sans navigateur)
+npm run test:e2e   # 31 tests de l'interface dans Chrome headless (nécessite google-chrome)
 npm run lint       # ESLint
 ```
 
@@ -190,6 +191,19 @@ Les calculs utilisent les nombres de JavaScript, exacts jusqu'à 2^53 : comme `r
 
 ![RSA, clés puis chiffrement de BSD](docs/screenshots/rsa-chiffrer.png)
 
+**Casser une clé publique** (`breakRsa(n, e)`, onglet Casse RSA) : seule `(n, e)` est connue.
+
+1. Essayer les diviseurs `2, 3, 4…` jusqu'à `√n` : le premier qui divise `n` est `p`.
+2. `q = n / p`, puis `φ` et `d` exactement comme pour fabriquer les clés (`q` doit être premier
+   et `e` valable).
+3. Déchiffrer avec `(n, d)` et remettre en lettres.
+
+Exemple : `n = 3233`, `e = 17` → `p = 53` (3233 mod 53 = 0), `q = 61`, `φ = 3120`, `d = 2753`.
+C'est rapide parce que `n` est petit : au plus `√n` essais, soit 98 ici. Avec les vraies clés de
+plusieurs centaines de chiffres, ce serait impossible.
+
+![Casse RSA sur la clé publique (3233, 17)](docs/screenshots/casse-rsa.png)
+
 ## Architecture
 
 ```mermaid
@@ -202,8 +216,9 @@ flowchart LR
     MAIN --> UIV["vigenere.js"]
     MAIN --> UIB["breaker.js"]
     MAIN --> UIR["rsa.js"]
+    MAIN --> UIRB["rsa-break.js"]
     MAIN --> CPY["copy.js<br/>bouton Copier"]
-    UIC & UIS & UIT & UIV & UIB & UIR --> COM["common.js<br/>affichage, erreurs"]
+    UIC & UIS & UIT & UIV & UIB & UIR & UIRB --> COM["common.js<br/>affichage, erreurs"]
   end
   subgraph Core["src/ciphers + src/text.js (logique pure, sans DOM)"]
     TXT["text.js<br/>normalize, normalizeKeepSymbols, mod"]
@@ -222,6 +237,7 @@ flowchart LR
   UIB --> BRK
   UIB --> VIG
   UIR --> RSA
+  UIRB --> RSA
   CAE --> FR
   BRK --> FR
   BRK --> VIG

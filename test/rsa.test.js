@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeKeys, powerMod, rsaApply, parseMessage, numbersToWord } from "../src/ciphers/rsa.js";
+import {
+  makeKeys,
+  powerMod,
+  rsaApply,
+  parseMessage,
+  numbersToWord,
+  breakRsa,
+} from "../src/ciphers/rsa.js";
 
 test("R11 acceptance: p 5, q 11, e 3 gives n 55, phi 40, d 27", () => {
   const k = makeKeys(5, 11, 3);
@@ -119,4 +126,30 @@ test("R12: numbers must be below n; n and the exponent are checked", () => {
   assert.throws(() => rsaApply([1], 3, 95000000), { name: "RangeError", message: /trop grand/ });
   assert.throws(() => rsaApply([1], 0, 55), { name: "RangeError", message: /exposant/ });
   assert.throws(() => rsaApply([1], NaN, 55), { name: "RangeError", message: /exposant/ });
+});
+
+test("R13 acceptance: n 3233, e 17 factors to p 53, q 61, then phi 3120, d 2753", () => {
+  assert.deepEqual(breakRsa(3233, 17), { p: 53, q: 61, phi: 3120, d: 2753 });
+});
+
+test("R13: p is the first divisor found trying 2, 3, 4...", () => {
+  assert.deepEqual(breakRsa(55, 3), { p: 5, q: 11, phi: 40, d: 27 });
+  assert.equal(breakRsa(2 * 101, 3).p, 2);
+});
+
+test("R13: breaking the public key decrypts what it encrypted", () => {
+  const c = rsaApply(parseMessage("CRYPTO").numbers, 13, 4757); // 67 x 71
+  const { d } = breakRsa(4757, 13);
+  assert.equal(numbersToWord(rsaApply(c, d, 4757)), "CRYPTO");
+});
+
+test("R13: a prime n, n with more than two factors, or a bad e is reported", () => {
+  assert.throws(() => breakRsa(53, 3), { name: "RangeError", message: /n = 53 est premier/ });
+  assert.throws(() => breakRsa(3 * 5 * 7, 11), {
+    name: "RangeError",
+    message: /q = 35 n'est pas premier/,
+  });
+  assert.throws(() => breakRsa(55, 5), { name: "RangeError", message: /5 divise à la fois/ });
+  assert.throws(() => breakRsa(20, 3), { name: "RangeError", message: /n > 25/ });
+  assert.throws(() => breakRsa(NaN, 3), { name: "RangeError", message: /n doit être/ });
 });
