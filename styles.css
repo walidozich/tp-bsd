@@ -1,33 +1,182 @@
-:root {
-  --bg: #f6f5f1;
-  --surface: #ffffff;
-  --text: #1d1d1b;
-  --muted: #6b6a64;
-  --border: #d9d7cf;
-  --accent: #1f5f8b;
-  --accent-text: #ffffff;
-  --error: #a3261b;
-  --mono: ui-monospace, "SF Mono", "Cascadia Code", "DejaVu Sans Mono", monospace;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-  color-scheme: light dark;
+/* Fonts of the course slides, self-hosted (SIL Open Font License, see fonts/). */
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/atkinson-hyperlegible-latin-ext-normal-00.woff2) format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17181a;
-    --surface: #212225;
-    --text: #e8e6e1;
-    --muted: #9b9991;
-    --border: #3a3b3f;
-    --accent: #6aa9d8;
-    --accent-text: #0e1114;
-    --error: #ef8a7f;
-  }
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/atkinson-hyperlegible-latin-normal-01.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/atkinson-hyperlegible-latin-ext-normal-02.woff2) format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/atkinson-hyperlegible-latin-normal-03.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-ext-normal-04.woff2) format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-normal-05.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-ext-normal-04.woff2) format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-normal-05.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-ext-normal-04.woff2) format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-normal-05.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/source-serif-4-latin-ext-normal-06.woff2) format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/source-serif-4-latin-normal-07.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/source-serif-4-latin-ext-normal-06.woff2) format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/source-serif-4-latin-normal-07.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Visual style of the course slides: graph paper, red margin line, ink and serif titles. */
+:root {
+  --paper: #f4f0e6;
+  --card: #fffdf8;
+  --ink: #1f1d1a;
+  --muted: #71695d;
+  --rule: #d9d1c1;
+  --rule2: #bdb3a1;
+  --red: #b8361f;
+  --blue: #1f4f7a;
+  --green: #2f6b3a;
+  --line: rgba(31, 79, 122, 0.09);
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, ui-monospace, monospace;
+  font-family: var(--sans);
+  color-scheme: light;
 }
 
 * {
@@ -35,73 +184,90 @@
 }
 
 body {
-  margin: 0 auto;
-  max-width: 720px;
-  padding: 32px 16px;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.5;
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  padding: 48px max(16px, calc((100% - 880px) / 2)) 64px;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--ink);
+  line-height: 1.45;
 }
 
 h1 {
   margin: 0;
-  font-size: 1.75rem;
-  letter-spacing: 0.02em;
+  font-family: var(--serif);
+  font-size: clamp(2.75rem, 9vw, 4.5rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .subtitle {
-  margin: 4px 0 24px;
+  margin: 14px 0 28px;
+  padding-bottom: 24px;
+  border-bottom: 2px solid var(--ink);
   color: var(--muted);
+  font-size: 1.35rem;
 }
 
 .tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  border-bottom: 1px solid var(--border);
+  gap: 10px;
+  margin-bottom: 20px;
 }
 
 .tabs button {
-  padding: 8px 16px;
-  border: 1px solid transparent;
-  border-bottom: none;
-  border-radius: 6px 6px 0 0;
-  background: none;
-  color: var(--muted);
+  padding: 7px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--ink);
   font: inherit;
+  font-weight: 700;
   cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 
 .tabs button[aria-selected="true"] {
-  border-color: var(--border);
-  background: var(--surface);
-  color: var(--text);
-  margin-bottom: -1px;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .panel {
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-top: none;
-  border-radius: 0 0 6px 6px;
+  padding: 24px 26px 28px;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 rgba(31, 29, 26, 0.07);
 }
 
 label {
   display: block;
-  margin: 12px 0 4px;
-  font-weight: 600;
+  margin: 16px 0 5px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 textarea,
 input {
   width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
+  padding: 8px 11px;
+  border: 1.5px solid var(--rule2);
   border-radius: 4px;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--card);
+  color: var(--ink);
   font: 1rem var(--mono);
+  outline: none;
 }
 
 input[type="number"] {
@@ -110,24 +276,28 @@ input[type="number"] {
 
 .actions {
   display: flex;
-  gap: 8px;
-  margin-top: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
 }
 
 .actions button {
-  padding: 8px 18px;
-  border: none;
+  padding: 9px 16px;
+  border: 1.5px solid transparent;
   border-radius: 4px;
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--ink);
+  color: var(--paper);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 
 .actions button:focus-visible,
 .tabs button:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
@@ -141,14 +311,18 @@ input[type="number"] {
 
 .error {
   margin: 16px 0 0;
-  color: var(--error);
+  color: var(--red);
 }
 
 .result-box {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  background: var(--paper);
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
 }
 
 .result-box:has(.result:empty) {
@@ -157,23 +331,22 @@ input[type="number"] {
 
 .copy {
   flex-shrink: 0;
-  padding: 4px 12px;
-  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border: 1.5px solid var(--ink);
   border-radius: 4px;
-  background: var(--bg);
-  color: var(--text);
-  font:
-    0.875rem system-ui,
-    sans-serif;
+  background: transparent;
+  color: var(--ink);
+  font: 700 0.875rem var(--sans);
   cursor: pointer;
 }
 
 .copy:hover {
-  border-color: var(--accent);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .copy:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
@@ -181,8 +354,9 @@ input[type="number"] {
   display: block;
   flex: 1;
   min-width: 0;
-  font: 1.25rem var(--mono);
-  letter-spacing: 0.08em;
+  color: var(--blue);
+  font: 600 1.25rem var(--mono);
+  letter-spacing: 0.06em;
   word-break: break-all;
 }
 
@@ -196,9 +370,9 @@ input[type="number"] {
 }
 
 .actions button.secondary {
-  background: none;
-  color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
 .hint {
@@ -216,22 +390,26 @@ input[type="number"] {
 
 .bruteforce caption {
   text-align: left;
-  font-family: system-ui, sans-serif;
-  font-weight: 600;
+  font-family: var(--sans);
+  font-weight: 700;
   padding-bottom: 8px;
 }
 
 .bruteforce th,
 .bruteforce td {
-  padding: 4px 10px;
-  border-bottom: 1px solid var(--border);
+  padding: 8px 10px;
+  border-bottom: 1px solid #cfc6b4;
   text-align: left;
 }
 
 .bruteforce thead th {
   color: var(--muted);
-  font-family: system-ui, sans-serif;
-  font-weight: 600;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 2.5px solid var(--ink);
 }
 
 .bruteforce tbody th {
@@ -246,7 +424,7 @@ input[type="number"] {
 }
 
 .bruteforce tbody tr:hover {
-  background: var(--bg);
+  background: var(--paper);
 }
 
 .output-title {
@@ -264,14 +442,12 @@ input[type="number"] {
 }
 
 .bruteforce .pick {
-  padding: 2px 10px;
-  border: 1px solid var(--accent);
+  padding: 4px 10px;
+  border: 1.5px solid var(--ink);
   border-radius: 4px;
-  background: none;
-  color: var(--accent);
-  font:
-    0.875rem system-ui,
-    sans-serif;
+  background: transparent;
+  color: var(--ink);
+  font: 700 0.875rem var(--sans);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -287,23 +463,22 @@ input[type="number"] {
 }
 
 .best {
-  margin: 16px 0 0;
-  padding: 8px 12px;
-  border-left: 3px solid var(--accent);
-  background: var(--bg);
-  font-weight: 600;
+  margin: 18px 0 0;
+  padding: 6px 0 6px 16px;
+  border-left: 4px solid var(--green);
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .bruteforce tr.best-row {
-  background: var(--bg);
-  box-shadow: inset 3px 0 0 var(--accent);
+  background: #dcebd6;
+  box-shadow: inset 3px 0 0 var(--green);
 }
 
 .bruteforce tr.best-row td,
 .bruteforce tr.best-row th {
   font-weight: 700;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .bruteforce td.score {
@@ -315,8 +490,11 @@ input[type="number"] {
 }
 
 .section-title {
-  margin: 0;
-  font-size: 1.05rem;
+  position: relative;
+  margin: 0 0 28px;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  line-height: 1.1;
 }
 
 .fields {
@@ -344,9 +522,9 @@ input[type="number"] {
 }
 
 .next-section {
-  margin-top: 28px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1.5px dashed var(--rule2);
 }
 
 .file-slot {
@@ -358,22 +536,17 @@ input[type="number"] {
   display: none;
 }
 
-.file-slot input[type="file"] {
-  display: block;
-  margin-top: 4px;
-}
-
 .verdict {
   margin: 20px 0 0;
-  padding: 8px 12px;
-  border-left: 3px solid var(--accent);
-  background: var(--bg);
+  padding: 6px 0 6px 16px;
+  border-left: 4px solid var(--green);
+  color: var(--green);
   font-weight: 700;
 }
 
 .verdict.different {
-  color: var(--error);
-  border-left-color: var(--error);
+  color: var(--red);
+  border-left-color: var(--red);
 }
 
 .search-progress {
@@ -391,5 +564,146 @@ input[type="number"] {
 
 .search-progress progress {
   flex: 1;
-  accent-color: var(--accent);
+  accent-color: var(--blue);
+}
+
+/* ---------- course slide details ---------- */
+body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: max(6px, calc((100% - 880px) / 2 - 38px));
+  width: 2px;
+  background: rgba(184, 54, 31, 0.38);
+  pointer-events: none;
+}
+
+.kicker {
+  margin: 0 0 14px;
+  color: var(--red);
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.section-title::after,
+.output-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -10px;
+  width: 56px;
+  height: 4px;
+  background: var(--red);
+}
+
+.output-title {
+  position: relative;
+  margin-bottom: 10px;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+}
+
+textarea:focus,
+input:focus {
+  border-color: var(--blue);
+}
+
+.actions button:hover {
+  background: var(--red);
+  border-color: transparent;
+  color: var(--paper);
+}
+
+.actions button.secondary:hover {
+  background: var(--ink);
+}
+
+.tabs button[aria-selected="false"]:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.bruteforce .pick:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Math variables stay lowercase: p, q, e, n, d, k. */
+.fields label,
+label[for="caesar-key"],
+#caesar-bruteforce thead th:first-child {
+  text-transform: none;
+}
+
+/* Phones: wide result tables scroll inside the card instead of widening the page. */
+@media (max-width: 600px) {
+  .panel {
+    padding: 18px 16px 22px;
+  }
+
+  .bruteforce:not([hidden]) {
+    /* Contains the visually hidden header label, which is absolutely positioned. */
+    position: relative;
+    display: block;
+    overflow-x: auto;
+  }
+
+  .keys {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  }
+}
+
+/* Sliders under the numeric fields, as in the course slides. */
+input.slider {
+  display: block;
+  width: 100%;
+  max-width: 16rem;
+  height: 28px;
+  margin-top: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  accent-color: var(--red);
+  cursor: pointer;
+}
+
+.fields input.slider {
+  width: 8rem;
+}
+
+input.slider:focus-visible {
+  outline: 2px solid var(--blue);
+}
+
+/* File picker: the input stays focusable, its label is the visible button. */
+label.file-btn {
+  display: inline-block;
+  margin: 2px 0 0;
+  padding: 9px 16px;
+  border: 1.5px solid var(--red);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--red);
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+label.file-btn:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--paper);
+}
+
+input[type="file"]:focus-visible + label.file-btn {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }

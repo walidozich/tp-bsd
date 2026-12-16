@@ -1,7 +1,7 @@
 import { normalizeKeepSymbols } from "../text.js";
 import { breakVigenere, autoKeyLength } from "../ciphers/vigenere-breaker.js";
 import { vigenereDecrypt } from "../ciphers/vigenere.js";
-import { show, runCipher } from "./common.js";
+import { show, runCipher, setNumber } from "./common.js";
 
 const PREVIEW_LENGTH = 70;
 
@@ -61,7 +61,7 @@ export function wireBreaker() {
         pick.className = "pick";
         pick.dataset.length = String(length);
         pick.addEventListener("click", () => {
-          lengthInput.value = String(length);
+          setNumber(lengthInput, length);
           form.requestSubmit(breakButton);
         });
         const action = document.createElement("td");
@@ -89,7 +89,7 @@ export function wireBreaker() {
       return;
     }
     show(bestOut, `Longueur la plus probable : L = ${best.length}, clé ${best.key}`);
-    lengthInput.value = String(best.length);
+    setNumber(lengthInput, best.length);
     showBreak(text, breakVigenere(text, best.length));
   }
 

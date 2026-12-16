@@ -1,5 +1,5 @@
 import { makeKeys, rsaApply, parseMessage, numbersToWord } from "../ciphers/rsa.js";
-import { show, runCipher } from "./common.js";
+import { show, runCipher, setNumber } from "./common.js";
 
 /** Empty input is NaN so the cipher reports it, like any non-integer. */
 export function readNumber(input) {
@@ -32,9 +32,9 @@ export function wireRsa() {
       `d trouvé en essayant d = 1, 2, 3… : (${ev} × ${keys.d}) mod ${keys.phi} = 1.`;
     out.hidden = false;
     // Step 2 uses the keys just built.
-    field("key-n").value = String(keys.n);
-    field("key-e").value = String(ev);
-    field("key-d").value = String(keys.d);
+    setNumber(field("key-n"), keys.n);
+    setNumber(field("key-e"), ev);
+    setNumber(field("key-d"), keys.d);
   });
 
   wireCipher(field);

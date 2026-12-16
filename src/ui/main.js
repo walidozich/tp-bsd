@@ -11,6 +11,7 @@ import { wireRsaBreak } from "./rsa-break.js";
 import { wireSha256Text, wireSha256Files } from "./sha256.js";
 import { wirePassword } from "./password.js";
 import { wireCopyButtons } from "./copy.js";
+import { wireSliders } from "./sliders.js";
 
 wireTabs();
 wireCaesar();
@@ -24,3 +25,4 @@ wireSha256Text();
 wireSha256Files();
 wirePassword();
 wireCopyButtons();
+wireSliders();

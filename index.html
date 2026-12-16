@@ -14,6 +14,7 @@
   </head>
   <body>
     <header>
+      <p class="kicker">Bio &amp; sécurisation des données · TP</p>
       <h1>CryptoBox</h1>
       <p class="subtitle">Chiffrements classiques, RSA jouet et empreintes SHA-256.</p>
     </header>
@@ -453,7 +454,8 @@
           </p>
           <div class="file-slot">
             <label for="sha256-file1">Fichier 1</label>
-            <input id="sha256-file1" type="file" />
+            <input id="sha256-file1" type="file" class="visually-hidden" />
+            <label class="file-btn" for="sha256-file1">Choisir un fichier</label>
             <dl class="keys" id="sha256-file1-info" hidden>
               <dt>Nom</dt>
               <dd id="sha256-file1-name"></dd>
@@ -465,7 +467,8 @@
           </div>
           <div class="file-slot">
             <label for="sha256-file2">Fichier 2</label>
-            <input id="sha256-file2" type="file" />
+            <input id="sha256-file2" type="file" class="visually-hidden" />
+            <label class="file-btn" for="sha256-file2">Choisir un fichier</label>
             <dl class="keys" id="sha256-file2-info" hidden>
               <dt>Nom</dt>
               <dd id="sha256-file2-name"></dd>

@@ -770,3 +770,107 @@ test("spec performance target: every operation under 100 ms on 100 000 character
 test("no console errors during the session", () => {
   assert.deepEqual(consoleErrors, []);
 });
+
+test("R18 via UI: course style is applied and the page fits a phone screen", async () => {
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  try {
+    const seen = await evaluate(`(() => {
+      const css = (selector, prop) => getComputedStyle(document.querySelector(selector))[prop];
+      const widest = [...document.querySelectorAll('[role="tab"]')].map((tab) => {
+        tab.click();
+        return [document.documentElement.scrollWidth - document.documentElement.clientWidth, tab.id];
+      }).sort((a, b) => b[0] - a[0])[0];
+      return {
+        paper: css("body", "backgroundColor"),
+        grid: css("body", "backgroundImage").includes("linear-gradient"),
+        title: css("h1", "fontFamily"),
+        variable: css('label[for="rsa-p"]', "textTransform"),
+        overflow: widest[0] > 0 ? widest.join(" px on ") : "none",
+      };
+    })()`);
+    assert.equal(seen.paper, "rgb(244, 240, 230)");
+    assert.ok(seen.grid);
+    assert.match(seen.title, /Source Serif 4/);
+    assert.equal(seen.variable, "none");
+    assert.equal(seen.overflow, "none");
+  } finally {
+    await send("Emulation.clearDeviceMetricsOverride");
+  }
+});
+
+test("R18 via UI: the slide fonts load from the page's own server, nothing external", async () => {
+  const seen = await evaluate(`(async () => {
+    const loaded = {};
+    for (const font of ['700 16px "Source Serif 4"', '400 16px "Atkinson Hyperlegible"', '400 16px "JetBrains Mono"']) {
+      const faces = await document.fonts.load(font, "A");
+      loaded[font] = faces.length > 0 && faces.every((f) => f.status === "loaded");
+    }
+    const external = performance.getEntriesByType("resource")
+      .map((r) => r.name)
+      .filter((url) => !url.startsWith(location.origin));
+    return { loaded: Object.values(loaded), external };
+  })()`);
+  assert.deepEqual(seen.loaded, [true, true, true]);
+  assert.deepEqual(seen.external, []);
+});
+
+test("R19 via UI: every numeric field has a slider, synced both ways", async () => {
+  const seen = await evaluate(`(() => {
+    const $ = (id) => document.getElementById(id);
+    const fire = (el) => el.dispatchEvent(new Event("input", { bubbles: true }));
+    const ids = ["caesar-key", "breaker-key", "rsa-p", "rsa-q", "rsa-e",
+      "rsa-key-n", "rsa-key-e", "rsa-key-d", "rsabreak-n", "rsabreak-e"];
+    const missing = ids.filter((id) => !$(id + "-slider"));
+    if (missing.length) return { missing };
+    $("caesar-key-slider").value = "11";
+    fire($("caesar-key-slider"));
+    const dragged = $("caesar-key").value;
+    $("caesar-key").value = "7";
+    fire($("caesar-key"));
+    const typed = $("caesar-key-slider").value;
+    $("caesar-key").value = "300";
+    fire($("caesar-key"));
+    const beyond = $("caesar-key").value;
+    const primes = [];
+    for (let i = 0; i <= 5; i++) {
+      $("rsa-p-slider").value = String(i);
+      fire($("rsa-p-slider"));
+      primes.push($("rsa-p").value);
+    }
+    return { missing, dragged, typed, beyond, primes };
+  })()`);
+  assert.deepEqual(seen.missing, []);
+  assert.equal(seen.dragged, "11");
+  assert.equal(seen.typed, "7");
+  assert.equal(seen.beyond, "300");
+  assert.deepEqual(seen.primes, ["2", "3", "5", "7", "11", "13"]);
+});
+
+test("R19 via UI: a slider follows a value filled in by the page", async () => {
+  const seen = await evaluate(`(() => {
+    const $ = (id) => document.getElementById(id);
+    $("rsa-p").value = "5";
+    $("rsa-q").value = "11";
+    $("rsa-e").value = "3";
+    $("rsa-keys-form").requestSubmit();
+    return ["n", "e", "d"].map((k) => $("rsa-key-" + k + "-slider").value);
+  })()`);
+  assert.deepEqual(seen, ["55", "3", "27"]);
+});
+
+test("R19 via UI: file inputs are replaced by a styled French button", async () => {
+  const seen = await evaluate(`[1, 2].map((slot) => {
+    const input = document.getElementById("sha256-file" + slot);
+    const button = document.querySelector('.file-btn[for="sha256-file' + slot + '"]');
+    return [input.classList.contains("visually-hidden"), button?.textContent.trim() ?? null];
+  })`);
+  assert.deepEqual(seen, [
+    [true, "Choisir un fichier"],
+    [true, "Choisir un fichier"],
+  ]);
+});

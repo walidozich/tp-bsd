@@ -35,3 +35,9 @@ export function runCipher(errorEl, fn) {
     return null;
   }
 }
+
+/** Fills a numeric field from code and lets its slider follow. */
+export function setNumber(input, value) {
+  input.value = String(value);
+  input.dispatchEvent(new Event("sync"));
+}
