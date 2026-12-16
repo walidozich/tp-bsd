@@ -249,7 +249,7 @@ et une barre de progression avance. Mesuré dans Chrome : environ 2 s pour les 4
 de passe le plus court est donc le plus faible : 4 lettres majuscules se cassent en quelques
 secondes.
 
-![Mot de passe USTH retrouvé depuis son empreinte](docs/screenshots/sha256-mot-de-passe.png)
+![Mot de passe de 4 lettres retrouvé depuis son empreinte](docs/screenshots/sha256-mot-de-passe.png)
 
 ## Architecture
 

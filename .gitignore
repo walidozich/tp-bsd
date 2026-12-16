@@ -7,3 +7,8 @@ credentials.md
 node_modules/
 __pycache__/
 SETUP.md
+
+# Challenge 4 data: fingerprints, traces and ciphertext stay local
+challenge4/*.png
+challenge4/suspects/
+challenge4/message.txt
