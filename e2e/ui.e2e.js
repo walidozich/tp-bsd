@@ -874,3 +874,31 @@ test("R19 via UI: file inputs are replaced by a styled French button", async () 
     [true, "Choisir un fichier"],
   ]);
 });
+
+test("R20 via UI: the slide animations run, and stop with reduced motion", async () => {
+  const read = () =>
+    evaluate(`(() => {
+      const name = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo).animationName;
+      return [
+        name(".band-row"),
+        name("h1"),
+        name('[role="tabpanel"]:not([hidden])'),
+        name("#rsa-n"),
+        name("#rsa-error"),
+        name(".section-title", "::after"),
+      ];
+    })()`);
+  assert.ok(
+    (await evaluate(`document.querySelector(".band").offsetHeight`)) < 60,
+    "the alphabet band is two lines",
+  );
+  assert.deepEqual(await read(), ["drift", "up", "up", "pop", "shake", "underline"]);
+  const media = (value) =>
+    send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
+  await media("reduce");
+  try {
+    assert.deepEqual(await read(), Array(6).fill("none"));
+  } finally {
+    await media("");
+  }
+});
