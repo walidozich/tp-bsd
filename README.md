@@ -314,3 +314,25 @@ flowchart TD
 
 Chaque nouvel algorithme = un module dans `src/ciphers/` + un onglet dans `src/ui/`, sans
 toucher aux autres.
+
+## Challenge 4 : l'interro a fuité
+
+Programme en Python (OpenCV) qui compare une trace de doigt à un dossier d'empreintes avec la fonction de score du sujet, puis déchiffre le message avec la clé du coupable.
+
+```mermaid
+flowchart LR
+  T[trace.png] --> S[score de chaque empreinte]
+  E[suspects/TEAM-CLE.png] --> S
+  S --> D{meilleur score > 0,60 ?}
+  D -- oui --> V[déchiffrement Vigenère avec CLE]
+  D -- non --> A[pas de coupable parmi ces empreintes]
+```
+
+```sh
+pip install opencv-python
+cd challenge4
+python3 enquete.py trace.png suspects/ message.txt
+python3 -m unittest -v   # tests
+```
+
+Ajouter une empreinte reçue : la déposer dans `suspects/`, nommée `TEAM-CLE.png` (exemple : `48-TILLEUL.png`), puis relancer.

@@ -5,4 +5,5 @@ CLAUDE.md
 credentials.md
 .env
 node_modules/
+__pycache__/
 SETUP.md
