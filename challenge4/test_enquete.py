@@ -42,9 +42,30 @@ class Verdict(unittest.TestCase):
             noms = [nom for nom, _ in enquete.classer(e[150:450, 150:450], Path(d))]
         self.assertEqual(noms, ["2-BON", "1-AUTRE"])
 
+    def test_nom_de_fichier_sans_cle_lisible(self):
+        with tempfile.TemporaryDirectory() as d:
+            cv2.imwrite(str(Path(d, "Team_9_cle_ROSE-witndflv.png")), texture(1))
+            with self.assertRaisesRegex(ValueError, "TEAM-CLE.png"):
+                enquete.classer(texture(1)[150:450, 150:450], Path(d))
+
     def test_dossier_sans_empreinte(self):
         with tempfile.TemporaryDirectory() as d, self.assertRaises(ValueError):
             enquete.classer(texture(1), Path(d))
+
+
+class Localisation(unittest.TestCase):
+    def test_retrouve_l_endroit_ou_la_trace_a_ete_prise(self):
+        e = texture(1)
+        x, y, angle = enquete.localiser(e[100:400, 200:500], e)
+        self.assertLess(abs(x - 350), 6)
+        self.assertLess(abs(y - 250), 6)
+        self.assertEqual(angle, 0)
+
+    def test_retrouve_la_rotation(self):
+        e = texture(1)
+        M = cv2.getRotationMatrix2D((300, 300), -21, 1)
+        trace = cv2.warpAffine(e, M, (600, 600))[150:450, 150:450]
+        self.assertEqual(enquete.localiser(trace, e)[2], 21)
 
 
 class Vigenere(unittest.TestCase):

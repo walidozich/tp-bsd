@@ -1,14 +1,17 @@
 """L'interro a fuité : compare la trace aux empreintes, puis déchiffre le message.
 
-Usage : python3 enquete.py trace.png suspects/ message.txt
+Usage : python3 enquete.py trace.png suspects/ message.txt [annote.png]
+Avec un 4e argument, l'empreinte du coupable est enregistrée avec l'endroit de la trace encadré.
 Les empreintes sont nommées TEAM-CLE.png (exemple : 48-TILLEUL.png).
 """
 
+import re
 import sys
 import unicodedata
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 SEUIL = 0.60
 
@@ -40,8 +43,40 @@ def classer(trace, dossier):
     fichiers = sorted(dossier.glob("*.png"))
     if not fichiers:
         raise ValueError(f"Aucune empreinte .png dans {dossier}")
+    for f in fichiers:
+        if not re.fullmatch(r"\d+-[A-Z]+", f.stem):
+            raise ValueError(
+                f"Nom invalide : {f.name}. Format attendu : TEAM-CLE.png (exemple : 48-TILLEUL.png)"
+            )
     scores = [(f.stem, float(score(trace, charger(f)))) for f in fichiers]
     return sorted(scores, key=lambda s: s[1], reverse=True)
+
+
+def localiser(trace, empreinte):
+    """(x, y, angle) : centre de la trace dans l'empreinte et rotation du meilleur score."""
+    t = cv2.resize(trace, None, fx=0.5, fy=0.5)
+    e = cv2.resize(empreinte, None, fx=0.5, fy=0.5)
+    h, w = t.shape
+    meilleur, position = -2, None
+    for angle in range(-60, 61, 3):
+        M = cv2.getRotationMatrix2D((w/2, h/2), angle, 1)
+        r = cv2.warpAffine(t, M, (w, h), borderMode=cv2.BORDER_REPLICATE)
+        centre = r[h//4:3*h//4, w//4:3*w//4]
+        res = cv2.matchTemplate(e, centre, cv2.TM_CCOEFF_NORMED)
+        _, valeur, _, (x, y) = cv2.minMaxLoc(res)
+        if valeur > meilleur:
+            meilleur, position = valeur, (2 * (x + w//4), 2 * (y + h//4), angle)
+    return position
+
+
+def annoter(trace, empreinte):
+    """Empreinte en couleur, avec le contour de la trace à l'endroit et l'angle trouvés."""
+    x, y, angle = localiser(trace, empreinte)
+    h, w = trace.shape
+    coins = cv2.boxPoints(((x, y), (w, h), -angle)).astype(np.int32)
+    image = cv2.cvtColor(empreinte, cv2.COLOR_GRAY2BGR)
+    cv2.polylines(image, [coins], True, (0, 0, 230), 3, cv2.LINE_AA)
+    return image
 
 
 def coupable(classement, seuil):
@@ -64,9 +99,9 @@ def dechiffrer(texte, cle):
 
 
 def main(args):
-    if len(args) != 3:
+    if len(args) not in (3, 4):
         sys.exit(__doc__)
-    trace, dossier, message = map(Path, args)
+    trace, dossier, message = map(Path, args[:3])
     try:
         classement = classer(charger(trace), dossier)
         texte = message.read_text(encoding="utf-8")
@@ -86,6 +121,11 @@ def main(args):
     cle = nom.split("-", 1)[1]
     print(f"Coupable : {nom} (clé {cle})")
     print(dechiffrer(texte, cle))
+    if len(args) == 4:
+        image = annoter(charger(trace), charger(dossier / f"{nom}.png"))
+        if not cv2.imwrite(args[3], image):
+            sys.exit(f"Erreur : impossible d'écrire {args[3]}")
+        print(f"Empreinte annotée : {args[3]}")
 
 
 if __name__ == "__main__":

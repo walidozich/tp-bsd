@@ -317,7 +317,9 @@ toucher aux autres.
 
 ## Challenge 4 : l'interro a fuité
 
-Programme en Python (OpenCV) qui compare une trace de doigt à un dossier d'empreintes avec la fonction de score du sujet, puis déchiffre le message avec la clé du coupable.
+Une trace de doigt partielle (tournée, floue, avec des trous) a été relevée sur une clé USB. Il faut retrouver à quelle empreinte complète elle appartient : la clé de Vigenère du propriétaire déchiffre le message.
+
+### Méthode
 
 ```mermaid
 flowchart LR
@@ -328,11 +330,64 @@ flowchart LR
   D -- non --> A[pas de coupable parmi ces empreintes]
 ```
 
+Le score est celui de la fonction donnée dans le sujet, utilisée sans modification :
+
+1. la trace et l'empreinte sont réduites de moitié ;
+2. la trace est tournée de -60° à +60° par pas de 3°, puisqu'on ne sait pas comment le doigt était posé ;
+3. on ne garde que le centre de la trace (le fond gris de la clé fausserait le score) ;
+4. ce centre est glissé sur toute l'empreinte avec une corrélation normalisée (`cv2.TM_CCOEFF_NORMED`) ;
+5. le score est la meilleure corrélation, tous angles et toutes positions confondus.
+
+### Résultats
+
+14 empreintes testées (notre carnet et celles échangées avec d'autres teams). **Seuil utilisé : 0,60**, à dépasser strictement.
+
+| Rang | Empreinte  |     Score | Au-dessus du seuil ? |
+| ---: | ---------- | --------: | -------------------- |
+|    1 | **Team 9** | **0,830** | **oui : coupable**   |
+|    2 | Team 48    |     0,275 | non (faux jumeau)    |
+|    3 | Team 31    |     0,253 | non                  |
+|    4 | Team 39    |     0,194 | non                  |
+|    5 | Team 20    |     0,190 | non                  |
+|    6 | Team 32    |     0,181 | non                  |
+|    7 | Team 30    |     0,178 | non                  |
+|    8 | Team 21    |     0,178 | non                  |
+|    9 | Team 35    |     0,176 | non                  |
+|   10 | Team 29    |     0,175 | non                  |
+|   11 | Team 37    |     0,174 | non                  |
+|   12 | Team 8     |     0,173 | non                  |
+|   13 | Team 44    |     0,170 | non                  |
+|   14 | Team 11    |     0,167 | non                  |
+
+Il y a un écart de 0,555 entre le premier et le deuxième : le seuil de 0,60 tombe largement dans ce vide, la décision ne dépend pas de sa valeur exacte.
+
+### Le piège rencontré : le faux jumeau
+
+|                                     Notre trace                                      |                           Team 48 : le faux jumeau (0,275)                            |
+| :----------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------: |
+| <img src="docs/challenge4/trace.png" width="260" alt="Trace relevée sur la clé USB"> | <img src="docs/challenge4/faux-jumeau.png" width="260" alt="Empreinte de la Team 48"> |
+
+À l'oeil, on accuserait la Team 48 : même famille d'empreinte (un tourbillon), mêmes cercles concentriques, même petit motif en forme d'oeil au centre. C'est pourtant faux.
+
+- **La forme générale n'identifie personne.** Tourbillon, boucle ou arche : des milliers de doigts partagent le même motif.
+- **Ce qui identifie un doigt, ce sont les détails locaux** : l'endroit précis où une crête s'arrête, se divise en deux ou rejoint sa voisine (les minuties).
+- **La corrélation compare les pixels, donc ces détails.** Sur le faux jumeau, on peut aligner les centres, mais les crêtes se décalent dès qu'on s'en éloigne : le score reste à 0,275. Sur le vrai doigt, tout se superpose en même temps : 0,830.
+- **Prendre « le plus ressemblant » ne suffit pas.** Avant de recevoir l'empreinte de la Team 9, la Team 48 était déjà première de notre classement. Sans seuil, on aurait accusé un innocent. Avec le seuil, la bonne conclusion était « pas encore trouvé ».
+
+### Bonus : où la trace a été prise
+
+<img src="docs/challenge4/coupable-annote.png" width="360" alt="Empreinte du coupable avec la zone de la trace encadrée en rouge">
+
+Empreinte de la Team 9. Le cadre rouge est la trace, replacée à la position et à l'angle (18°) qui donnent le meilleur score. Il est calculé par le programme, pas dessiné à la main.
+
+### Lancer le programme
+
 ```sh
 pip install opencv-python
 cd challenge4
-python3 enquete.py trace.png suspects/ message.txt
-python3 -m unittest -v   # tests
+python3 enquete.py trace.png suspects/ message.txt             # scores + déchiffrement
+python3 enquete.py trace.png suspects/ message.txt annote.png  # + empreinte annotée
+python3 -m unittest -v                                         # tests
 ```
 
-Ajouter une empreinte reçue : la déposer dans `suspects/`, nommée `TEAM-CLE.png` (exemple : `48-TILLEUL.png`), puis relancer.
+Les empreintes vont dans `suspects/`, nommées `TEAM-CLE.png` (exemple : `48-TILLEUL.png`) ; un fichier mal nommé est refusé. Le carnet complet, le message et le code final ne sont pas publiés.
